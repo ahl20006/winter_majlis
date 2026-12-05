@@ -1,1 +1,12 @@
 item,description,value_m,photo,notes
+platform_front_length,the platform's long front edge (end to end),4.92,,the open front side
+platform_depth,from the front edge back to the rear corner where the two walls meet,3.72,,
+platform_height,from the paving to the top of the platform's deck,0.30,,
+ceiling_height_platform,from the platform's deck to the underside of the roof beams,2.52,,the roof is FLAT (same height at the front and the back)
+wall_height_paving,the two boundary walls from the paving up to the roof (the walls reach the roof),2.82,,= 2.52 + 0.30
+columns_count,the steel posts,4,,
+right_column_to_wall,on the right side: one post 1.40 from the wall; the other post stands against the wall,1.40,,
+left_column_to_rear_corner,from the front-left post straight to the rear corner,4.30,,
+right_column_to_rear_corner,from the front-right post straight to the rear corner,4.20,,
+left_wall_length,the left wall from the rear corner to its end at the post,4.20,,a second reading gave 4.30: check against photos
+right_wall_length,the right wall from the rear corner to its end at the post,4.10,,a second reading gave 4.20: check against photos
