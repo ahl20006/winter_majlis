@@ -27,7 +27,7 @@ Metres, wall centre lines unless "clear"; the local frame and the north directio
 
 ## Site brief (first visit, 5 Dec 2026)
 
-The seating is **a pentagon in the yard's corner: two walls from the rear corner E, the open front B–C, two short open sides** (A–B on the left, C–D on the right), with a steel post at each of A, B, C and D (owner's correction, 8 Dec 2026; vertices and the geometry note in `data/measurements.csv`). A raised deck (0.30 above the paving); a **flat roof** of dark beams with translucent amber panels at 2.52 above the deck; a dark half-height panel on the right side. The measurements are in `data/measurements.csv`.
+The seating is **a pentagon in the yard's corner: two walls from the rear corner E, the open front B–C, two short sides** (A–B on the left, C–D on the right, both 1.40), with a steel post at each of A, B, C and D (owner's correction, 8 Dec 2026; vertices and the geometry note in `data/measurements.csv`). A raised deck (0.30 above the paving); a **flat roof** of dark beams with translucent amber panels at 2.52 above the deck; a **dark half-height panel on each short side** (A–B and C–D), between its two posts. The measurements are in `data/measurements.csv`.
 
 Aim: a winter and Ramadan majlis to replace the owner's current corner.
 
@@ -38,6 +38,8 @@ Open items:
 - the compass direction and the wind;
 - photos;
 - the distance to the house door;
-- the left short side A–B (not measured: 1.85 from Google Earth, provisional; it fixes the wall angle);
+- the deck's and the roof's projection beyond the posts' line (≈ 0.25 m computed, to confirm on site);
 - the spacing between the two front posts;
-- the height of the right half-panel.
+- the height of the two half-panels.
+
+Closed: the left short side A–B = 1.40 (owner, 8 Dec 2026), the same as C–D; the pentagon is closed (wall angle at E ≈ 109°).

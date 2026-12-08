@@ -5,17 +5,18 @@ platform_height,from the paving to the top of the platform's deck,0.30,,
 ceiling_height_platform,from the platform's deck to the underside of the roof beams,2.52,,the roof is FLAT (same height at the front and the back)
 wall_height_paving,the two boundary walls from the paving up to the roof (the walls reach the roof),2.82,,= 2.52 + 0.30
 columns_count,the steel posts,4,,
-right_column_to_wall,on the right side: one post 1.40 from the wall; the other post stands against the wall,1.40,,
+right_column_to_wall,on the right side: one post 1.40 from the wall; the other post stands against the wall,1.40,,= C-D the right short side; the dark half-height panel between its two posts (owner 8 Dec 2026)
 left_column_to_rear_corner,from the front-left post straight to the rear corner,4.30,,
 right_column_to_rear_corner,from the front-right post straight to the rear corner,4.20,,
 left_wall_length,the left wall from the rear corner to its end at the post,4.20,,a second reading gave 4.30: check against photos
 right_wall_length,the right wall from the rear corner to its end at the post,4.10,,a second reading gave 4.20: check against photos
-geometry_note,PENTAGON E-A-B-C-D in plan (owner's correction of 8 Dec 2026; the triangle drawing of commit 9fef142 was wrong). E = the rear corner where the two walls meet; walls E-A (left) and E-D (right); open sides A-B (the left short side) / B-C (the open front between the two front posts) / C-D (the right short side); posts at A B C D; diagonals B-E and C-E,,,how the owner's rows map: left_wall_length = E-A; right_wall_length = E-D; platform_front_length = B-C; right_column_to_wall = C-D; left_column_to_rear_corner = B-E; right_column_to_rear_corner = C-E
-edge_AB_provisional,the left short open side A-B: NOT measured on site,1.85,,Google Earth; PROVISIONAL: to measure on the next visit (it fixes the wall angle at E)
-google_earth_roof_area,the roof's outline on Google Earth: its area in m2 (not m),18.14,,provisional; the roof may overhang the deck
+a_b_short_side,the left short side A-B: from the post at the end of the 4.20 wall to the nearest front post,1.40,,owner 8 Dec 2026; the SAME as C-D; the same material as C-D: the dark half-height panel between its two posts; replaces the provisional 1.85 from Google Earth
+geometry_note,PENTAGON E-A-B-C-D in plan (owner's correction of 8 Dec 2026; the triangle drawing of commit 9fef142 was wrong). E = the rear corner where the two walls meet; walls E-A (left) and E-D (right); sides A-B (the left short side) / B-C (the open front between the two front posts) / C-D (the right short side); both short sides carry a dark half-height panel; posts at A B C D; diagonals B-E and C-E,,,how the owner's rows map: left_wall_length = E-A; right_wall_length = E-D; a_b_short_side = A-B; platform_front_length = B-C; right_column_to_wall = C-D; left_column_to_rear_corner = B-E; right_column_to_rear_corner = C-E
+google_earth_roof_area,the roof's outline on Google Earth: its area in m2 (not m),18.14,,provisional; the roof and the deck project beyond the posts' line
 google_earth_roof_perimeter,the roof's outline on Google Earth: its perimeter,17.58,,provisional
+google_earth_wall_angle,the wall angle at E on Google Earth: in degrees (not m),107,,approximate
 vertex_E,pentagon vertex: the rear corner (the origin of the local frame),,,x 0.000; y 0.000; frame: origin E / x along the right wall E to D / y square to it towards the seating; computed by studies/existing.typ
 vertex_D,pentagon vertex: the post at the right wall's end,,,x 4.100; y 0.000
 vertex_C,pentagon vertex: the right front post,,,x 3.962; y 1.393
 vertex_B,pentagon vertex: the left front post,,,x -0.007; y 4.300
-vertex_A,pentagon vertex: the post at the left wall's end,,,x -1.789; y 3.800; PROVISIONAL: it depends on A-B 1.85
+vertex_A,pentagon vertex: the post at the left wall's end,,,x -1.368; y 3.971; with A-B 1.40 (owner 8 Dec 2026)
