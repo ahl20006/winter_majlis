@@ -18,8 +18,7 @@ Redesign the existing covered corner seating of the farm into a **winter and Ram
 - `studies/` · the Typst studies (options, checks, sketches), one file per study.
 - `output/` · the compiled PDFs.
 - a presentation set from the studies, once there is something to show.
-
-No 3D for now.
+- `3d/` · the 3D model of the existing seating: double-click `3d/viewer.html` (see `3d/README.md`).
 
 ## Conventions
 
