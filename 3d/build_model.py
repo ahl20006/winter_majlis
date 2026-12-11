@@ -222,13 +222,37 @@ def glass_table(fid="TABLE"):
     return b
 
 
+def tv_table(fid="TVTABLE"):
+    """TVTABLE: the carved gold wooden side table with turned legs. PLACEHOLDER sizes (TBC): 0.60 x 0.45, 0.60 high"""
+    L, Dp, H = 0.60, 0.45, 0.60
+    L2, W2 = L / 2, Dp / 2
+    b = [("gold", -L2, L2, -W2, W2, H - 0.03, H), ("gold", -L2 + 0.03, L2 - 0.03, -W2 + 0.03, W2 - 0.03, H - 0.11, H - 0.03)]   # the carved top and apron
+    for su in (-1, 1):
+        for sw in (-1, 1):                                                                   # four turned legs (as stepped posts)
+            u, w = su * (L2 - 0.05), sw * (W2 - 0.05)
+            b += [("gold", u - 0.025, u + 0.025, w - 0.025, w + 0.025, 0.0, 0.08), ("gold", u - 0.018, u + 0.018, w - 0.018, w + 0.018, 0.08, 0.36), ("gold", u - 0.028, u + 0.028, w - 0.028, w + 0.028, 0.36, 0.42), ("gold", u - 0.018, u + 0.018, w - 0.018, w + 0.018, 0.42, H - 0.11)]
+    return b
+
+
+def tv(fid="TV"):
+    """TV: the Panasonic flat screen, standing on the TV table. PLACEHOLDER sizes (TBC): 1.10 wide x 0.65 high x 0.05 deep; the screen faces the piece's front"""
+    W, H, T, y0 = 1.10, 0.65, 0.05, 0.60
+    b = [("black", -W / 2, W / 2, -T / 2, T / 2 - 0.004, y0 + 0.06, y0 + 0.06 + H), ("screen", -W / 2 + 0.012, W / 2 - 0.012, T / 2 - 0.004, T / 2, y0 + 0.072, y0 + 0.06 + H - 0.012)]
+    b += [("black", -0.25, 0.25, -0.12, 0.12, y0, y0 + 0.012), ("black", -0.04, 0.04, -0.02, 0.02, y0 + 0.012, y0 + 0.06)]   # the stand
+    return b
+
+
 def place(fid, name, x, y, facing_deg):
-    """for the layout step: put one piece of the set at (x, y) in the vertex frame, facing facing_deg (anticlockwise from +x)"""
+    """put one piece at (x, y) in the vertex frame, facing facing_deg (anticlockwise from +x): used by the layout file"""
     a = math.radians(facing_deg) + TH
-    furniture(name, to_model((x, y)), math.degrees(math.atan2(math.cos(a), math.sin(a))), glass_table(fid) if fid == "TABLE" else seat(fid))
+    boxes = {"TABLE": glass_table, "TVTABLE": tv_table, "TV": tv}.get(fid, lambda: seat(fid))()
+    furniture(name, to_model((x, y)), math.degrees(math.atan2(math.cos(a), math.sin(a))), boxes)
 
 
-# (no call to place(): existing-v1 records the pieces, not an arrangement)
+# the layout: data/layout_1.csv (id, item, x, y, facing_deg, note) places the pieces when it exists; without it the model carries no furniture (existing-v1)
+LAYOUT = list(csv.DictReader(open(HERE.parent / "data" / "layout_1.csv", encoding="utf-8"))) if (HERE.parent / "data" / "layout_1.csv").exists() else []
+for r in LAYOUT:
+    place(r["item"], r["id"], float(r["x"]), float(r["y"]), float(r["facing_deg"]))
 
 # ---------- the fixed site features as found (data/site_features.csv): the two trees, the electrical, the crack. Positions APPROXIMATE. ----------
 FEAT = {r["id"]: r for r in csv.DictReader(open(HERE.parent / "data" / "site_features.csv", encoding="utf-8"))}
@@ -365,7 +389,7 @@ cx = (B[0] + C[0]) / 2
 r3 = lambda p: [round(p[0], 3), round(p[1], 3)]
 data = {
     "title": "Winter majlis · the existing corner seating",
-    "state": "EXISTING state v1, frozen (owner's measurements 5 and 8 Dec 2026; furniture sizes, trees, electrical and crack 10 Dec 2026) · the furniture is recorded, not placed · no design yet · no TV",
+    "state": "EXISTING state (owner's measurements 5 and 8 Dec 2026; furniture sizes, trees, electrical and crack 10 Dec 2026)" + (" · the furniture in layout-1 (data/layout_1.csv)" if LAYOUT else " · the furniture recorded, not placed") + " · no design yet",
     "frame": "metres · origin E (the rear corner) on the paving · X along the open front B to C · Z from E towards the front · Y up",
     "measured": {"E-A (left wall)": EA, "E-D (right wall)": ED, "A-B": AB, "B-C (open front)": BC, "C-D": CD, "E-B (diagonal)": BE, "E-C (diagonal)": CE,
                  "deck height": DECK_H, "deck to the roof beams' underside": CEIL_H, "walls' height from the paving": WALL_H},
@@ -382,7 +406,7 @@ data = {
         "steel": {"color": "#2c2d2f"}, "panel": {"color": "#3b2f27"},
         "amber": {"color": "#e0a030", "opacity": 0.55},
         "metal": {"color": "#f5f5f2"}, "wood": {"color": "#d8b98c"}, "pad": {"color": "#e6e0d2"}, "glass": {"color": "#6b4a2a", "opacity": 0.55},
-        "bark": {"color": "#7d6e60"}, "needle": {"color": "#2f5a2c"}, "dry": {"color": "#b56a2a"}, "paver": {"color": "#9b9a95"}, "soil": {"color": "#5a4632"}, "groundcover": {"color": "#3b6d36"}, "shade": {"color": "#ead9b8"}, "wire": {"color": "#1e1e1e"}, "socket": {"color": "#f6f6f2"}, "crack": {"color": "#3a2b22"},
+        "black": {"color": "#141414"}, "screen": {"color": "#0a0a0c"}, "gold": {"color": "#c9a227"}, "bark": {"color": "#7d6e60"}, "needle": {"color": "#2f5a2c"}, "dry": {"color": "#b56a2a"}, "paver": {"color": "#9b9a95"}, "soil": {"color": "#5a4632"}, "groundcover": {"color": "#3b6d36"}, "shade": {"color": "#ead9b8"}, "wire": {"color": "#1e1e1e"}, "socket": {"color": "#f6f6f2"}, "crack": {"color": "#3a2b22"},
     },
     "finishes": {
         "deck": [{"id": "brown", "label": "current brown", "color": "#8a5a3c"}, {"id": "sandy-grey", "label": "sandy grey", "color": "#b9b1a0"}, {"id": "beige", "label": "light beige", "color": "#e3d5bb"}],
@@ -396,7 +420,7 @@ data = {
                  {"text": "WIRE-R · cable stub · on E-D: ASSUMED", "at": [on_wall("E-D", kv(FEAT["WIRE-R"]["approx_position"])["along"], 0.0)[0], 2.55, on_wall("E-D", kv(FEAT["WIRE-R"]["approx_position"])["along"], 0.0)[1]], "cls": "assumed"},
                  {"text": "WIRE-L · cable stub · on E-A: ASSUMED", "at": [on_wall("E-A", 0.30, 0.0)[0], 2.55, on_wall("E-A", 0.30, 0.0)[1]], "cls": "assumed"},
                  {"text": "CRACK1 · stepped crack · on E-A: ASSUMED · inspect before chasing", "at": [on_wall("E-A", 1.1, 0.0)[0], 1.55, on_wall("E-A", 1.1, 0.0)[1]], "cls": "assumed"}],
-    "furniture": [],
+    "furniture": [r["id"] + " · " + r["item"] for r in LAYOUT],
     "views": {"reset": {"pos": [round(cx + 2.6, 2), 4.6, round(hE + 8.0, 2)], "target": [round(cx, 2), 1.15, 2.0]},
               "top": {"pos": [round(cx, 2), 20.0, 2.7], "target": [round(cx, 2), 0.0, 2.7], "half_height": 4.6}},
     "parts": parts,
@@ -413,5 +437,5 @@ def lines(v):                                             # one list item per li
 body = "{\n" + ",\n".join(" %s: %s" % (json.dumps(k), lines(v)) for k, v in data.items()) + "\n}"
 (HERE / "majlis_existing.js").write_text(head + "window.WINTER_MAJLIS = " + body + ";\n", encoding="utf-8", newline="\n")
 print("wall angle %.1f deg | inside the posts %.2f m2 | deck %.2f m2 | roof %.2f m2 | %d prisms | %d roof beams" % (math.degrees(wall_angle), area_posts, abs(sarea(deck)), abs(sarea(roof)), len(parts), nb))
-print("furniture: %d kinds in data/furniture.csv, none placed (existing-v1) | features: %s" % (len(FURN), ", ".join(FEAT)))
+print("furniture: %d kinds in data/furniture.csv, %d pieces placed from data/layout_1.csv | features: %s" % (len(FURN), len(LAYOUT), ", ".join(FEAT)))
 print("vertices:", {n: r3(p) for n, p in zip("EABCD", P5)})

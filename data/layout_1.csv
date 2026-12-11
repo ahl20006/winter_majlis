@@ -1,0 +1,11 @@
+id,item,x,y,facing_deg,note
+S1,SOFA2,0.264,1.461,53.8,left sofa: its back 1.00 from E on the axis (square to the open front); facing the open front
+S2,SOFA2,1.313,0.693,53.8,right sofa: beside S1 (0.10 between them); facing the open front
+T1,TABLE,0.708,2.456,53.8,table in front of S1: 0.48 from the sofa; the aisle between the two tables 0.82; 0.81 behind the posts' line B-C
+T2,TABLE,2.128,1.416,53.8,table in front of S2: 0.48 from the sofa; 0.81 behind the posts' line B-C
+C1,CHAIR1,-0.408,2.398,19.0,left wall at 2.40 from E (0.06 off the wall) beside T1: only 0.27 from the table (rule 0.45) - SHORT; facing square to the wall
+C2,CHAIR1,-0.636,3.060,19.0,left wall at 3.10 from E: 0.51 from T1; 0.91 behind the posts' line B-C
+C3,CHAIR1,2.400,0.395,90.0,right wall at 2.40 from E beside T2: only 0.21 from the table (rule 0.45) - SHORT
+C4,CHAIR1,3.100,0.395,90.0,right wall at 3.10 from E: 0.46 from T2; 0.85 behind the posts' line B-C
+TT1,TVTABLE,-0.621,3.859,-76.4,TV table against the short side A-B (0.06 off the panel; 0.70 along it from A); facing the deck; PLACEHOLDER size 0.60 x 0.45 x 0.60 (TBC)
+TV1,TV,-0.621,3.859,-76.4,TV on the TV table; PLACEHOLDER size 1.10 wide x 0.65 high (TBC)

@@ -19,6 +19,8 @@ Redesign the existing covered corner seating of the farm into a **winter and Ram
 - `output/` · the compiled PDFs.
 - a presentation set from the studies, once there is something to show.
 - `3d/` · the 3D model of the existing seating: double-click `3d/viewer.html` (see `3d/README.md`).
+- `blender/` · the Blender render pipeline (`build_scene.py`, `render.py`); `renders/` · the rendered pictures (see *Renders* below).
+- `data/layout_1.csv` · layout-1: where each piece of the furniture stands (id, item, x, y, facing_deg in the vertex frame of `measurements.csv`); read by the 3D model and by Blender.
 
 ## Conventions
 
@@ -51,8 +53,27 @@ What is recorded (record only: no arrangement, no proposal; the design of change
 - **The fixed site features** (`data/site_features.csv`, sheet 4): TREE1 (Norfolk pine, planter ⌀ 1.0, h ≈ 5.5, next to A–B against the wall that continues E–A) and TREE2 (Norfolk pine, planter ⌀ 1.2, h ≈ 4.0, next to C–D against the wall that continues E–D; many dry brown branches, needs care). Both stay. Positions approximate.
 - **The electrical as found** (sheet 5): LIGHT1 (a pendant cluster of 3 shades on a round plate near the ceiling's centre), WIRE-L and WIRE-R (loose cable stubs at the walls' tops under the beam), SKT1 (one switched socket, high, ≈ 1.2 m from E). The ceiling: dark brown timber-look beams over translucent yellowish panels.
 - **The defect** (sheet 6): CRACK1, a stepped diagonal crack on wall E–A from near the top close to E down towards the floor, following the block joints. **Inspect before any chasing.**
-- **The 3D model** (`3d/viewer.html`): the trees, the pendant, the socket, the cable stubs and the crack added; no seats placed.
+- **The 3D model** (`3d/viewer.html`): the trees, the pendant, the socket, the cable stubs and the crack added; no seats placed at the tag (layout-1 was added afterwards, see below).
 
 **TBC (to measure on the next visit):** the TV table's size; the TV's size; the trees' exact positions; the crack's start, end and width.
 
 **Wall assumption (the owner will confirm):** the crack and WIRE-L are on wall **E–A** (the left wall); the socket and WIRE-R are on wall **E–D** (the right wall). It is flagged in the CSV, on sheets 5 and 6 and in the 3D viewer.
+
+## Renders
+
+Photorealistic renders of the **existing state** (the shell, the layout-1 furniture, the two trees) from four cameras, as the baseline to judge realism before any design work. Built entirely from the repo's data: `blender/build_scene.py` runs `3d/build_model.py` for the geometry (the same frame and solids as the three.js model), then adds the materials, the lights, the Taif afternoon sky and the cameras; `blender/render.py` renders with Cycles.
+
+Blender 5.3 (installed with `winget install BlenderFoundation.Blender`). From the repo root, in PowerShell:
+
+```powershell
+$B = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $B -b -P blender/build_scene.py                      # rebuilds blender/majlis.blend (git-ignored) from the CSVs
+& $B -b blender/majlis.blend -P blender/render.py      # renders renders/existing/CAM1.png … CAM4.png, prints the time per camera
+```
+
+The pictures in `renders/existing/` are the **quick preview** (64 samples, 1200 × 900, 11 Dec 2026: 70–92 s each on a GTX 1050 Ti); the full setting is 128 samples at 1600 × 1200. Options after `--`: `--samples 64 --size 1200 900` for the preview, `--cams CAM1,CAM4`, `--out DIR`, `--exposure -2.0`. Cycles uses the GPU when it finds one (OptiX / CUDA / HIP / oneAPI / Metal), else the CPU; 128 samples, denoised, 1600 × 1200, AgX view, PNG.
+
+Cameras (eye height 1.60 m, 24 mm): `CAM1_inside_to_AB` (on the deck near C–D, looking at the A–B corner and the TV), `CAM2_outside_tree1` (on the paving beside TREE1, looking in), `CAM3_outside_tree2` (beside TREE2, looking at the C–D side), `CAM4_front_to_E` (in front of the B–C opening, centred, looking at corner E).
+
+Approximations for the picture only (not measured): north is taken so that the open front faces north and the sun comes low from the west over the A–B side; the finishes' colours; the step lights on the riser and the oval bulkhead lights on the boundary walls (seen, not counted or measured); the posts' brackets (a simple flat scroll); the TV and its gold table (placeholder sizes, TBC); all materials procedural (no downloaded textures).
+
