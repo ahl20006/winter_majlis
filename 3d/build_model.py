@@ -1,7 +1,8 @@
-"""build_model.py · Winter majlis · the 3D model of the EXISTING corner seating (no design yet, NO TV).
+"""build_model.py · Winter majlis · the 3D model of the EXISTING corner seating with the owner's furniture (no design yet, NO TV).
 
 Run from anywhere:   python winter_majlis/3d/build_model.py
-Reads  ../data/measurements.csv  (the owner's measurements; the same pentagon E-A-B-C-D as studies/existing.typ)
+Reads  ../data/measurements.csv  (the owner's measurements; the same pentagon E-A-B-C-D as studies/existing.typ),
+       ../data/furniture.csv     (the real sizes of the owner's set, 10 Dec 2026) and ../data/furniture_layout.csv (a first layout: where each piece stands)
 Writes majlis_existing.js        (window.WINTER_MAJLIS: every solid as a vertical prism = a plan polygon + two heights), read by viewer.html.
 
 Model frame (metres): the origin is E, the rear corner, on the paving; X runs along the open front from B to C (the left wall is on the
@@ -11,6 +12,7 @@ What the measurements do not give is in ASSUMED below, and is listed in the view
 import csv
 import json
 import math
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -162,7 +164,21 @@ while x0 + k * BEAM_S < max(xs):
 prism("roof_sheet", "roof", "amber", roof, top + ROOF_D, top + ROOF_D + SHEET_T)
 
 
-# ---------- the existing furniture (schematic: sizes and places are NOT measured; to be re-arranged in the design). NO TV. ----------
+# ---------- the furniture: the owner's set at its REAL sizes (data/furniture.csv, 10 Dec 2026), placed by data/furniture_layout.csv. NO TV. ----------
+# The layout CSV is in the vertex frame of measurements.csv (origin E, x along the right wall E -> D, y square to it towards the seating);
+# the model frame is that frame turned so that B -> C runs along +X: the turn is D's direction here. facing_deg = the piece's front, anticlockwise from +x.
+FURN = {r["item"]: r for r in csv.DictReader(open(HERE.parent / "data" / "furniture.csv", encoding="utf-8"))}
+LAYOUT = list(csv.DictReader(open(HERE.parent / "data" / "furniture_layout.csv", encoding="utf-8")))
+fv = lambda item, key: float(FURN[item][key])
+TH = math.atan2(D[1], D[0])
+to_model = lambda p: rot(p, TH)
+for n, p in zip("EABCD", P5):                             # the CSV's vertex rows must land on the model's vertices (the same frame)
+    xy = rows["vertex_" + n]["notes"].split(";")
+    q = to_model((float(xy[0].strip()[1:]), float(xy[1].strip()[1:])))
+    assert norm(sub(q, p)) < 0.002, ("vertex " + n, q, p)
+SEAT_GAP, TABLE_GAP, WALK = 0.45, 0.80, 0.80               # the rules: table <-> seat, table <-> table (the aisle), the walkway behind the posts' line B-C
+
+
 def furniture(name, centre, facing_deg, boxes):
     """boxes: (mat, u0, u1, w0, w1, y0, y1) in the piece's own frame: u across, w from back (-) to front (+), y above the deck"""
     t = math.radians(facing_deg)                          # 0 = facing the yard (+Z); positive turns towards +X
@@ -173,59 +189,99 @@ def furniture(name, centre, facing_deg, boxes):
         prism("%s_%d" % (name, i), "furniture", mat, poly, DECK_H + y0, DECK_H + y1)
 
 
-def seat(width, seats, depth=0.76):
-    """a sofa / armchair: a white metal frame, light cushions"""
-    W, Dp, t = width / 2, depth / 2, 0.035
-    b = [("metal", -W, W, -Dp, Dp, 0.25, 0.28)]                                              # the seat frame
-    b += [("metal", su * W - (t if su > 0 else 0), su * W + (t if su < 0 else 0), sw * Dp - (t if sw > 0 else 0), sw * Dp + (t if sw < 0 else 0), 0.0, 0.25) for su in (-1, 1) for sw in (-1, 1)]   # 4 legs
-    for su in (-1, 1):                                                                       # the two arms
-        u0, u1 = (su * W - t, su * W) if su > 0 else (su * W, su * W + t)
-        b += [("metal", u0, u1, Dp - t, Dp, 0.28, 0.60), ("metal", u0, u1, -Dp, -Dp + t, 0.28, 0.82), ("metal", u0, u1, -Dp, Dp, 0.60, 0.635)]
-    b += [("metal", -W, W, -Dp, -Dp + t, 0.785, 0.82), ("metal", -W, W, -Dp, -Dp + t, 0.50, 0.535)]   # the back rails
-    inner, gap = 2 * (W - t) - 0.02, 0.02
+def seat(item):
+    """a sofa / chair of the owner's set: white metal frame, light wood armrests at arm_height, grey seat cushion to seat_height, grey back cushion to height"""
+    L, Dp, H, HS, HA = (fv(item, k) for k in ("length_m", "depth_m", "height_m", "seat_height_m", "arm_height_m"))
+    seats = int(re.search(r"(\d)seat", item).group(1))
+    W, D2, t, arm, cush = L / 2, Dp / 2, 0.035, 0.06, 0.09
+    hf = HS - cush                                                                           # the seat frame's top
+    b = [("metal", -W, W, -D2, D2, hf - 0.03, hf)]                                           # the seat frame
+    b += [("metal", su * W - (t if su > 0 else 0), su * W + (t if su < 0 else 0), sw * D2 - (t if sw > 0 else 0), sw * D2 + (t if sw < 0 else 0), 0.0, hf - 0.03) for su in (-1, 1) for sw in (-1, 1)]   # 4 legs
+    for su in (-1, 1):                                                                       # the two arms: metal uprights, a light wood rest on top
+        u0, u1 = (W - arm, W) if su > 0 else (-W, -W + arm)
+        b += [("metal", u0 + (arm - t) / 2, u1 - (arm - t) / 2, sw * D2 - (t if sw > 0 else 0), sw * D2 + (t if sw < 0 else 0), hf, HA - 0.03) for sw in (-1, 1)]
+        b += [("wood", u0, u1, -D2, D2, HA - 0.03, HA)]
+    b += [("metal", -W + arm, W - arm, -D2, -D2 + t, hf, H)]                                  # the back frame
+    inner, gap = L - 2 * arm, 0.02
     cw = (inner - gap * (seats - 1)) / seats
     for i in range(seats):
         u0 = -inner / 2 + i * (cw + gap)
-        b += [("cushion", u0, u0 + cw, -Dp + 0.17, Dp - 0.01, 0.28, 0.43), ("cushion", u0, u0 + cw, -Dp + t + 0.005, -Dp + 0.17, 0.43, 0.80)]
+        b += [("cushion", u0, u0 + cw, -D2 + 0.14, D2 - 0.01, hf, HS), ("cushion", u0, u0 + cw, -D2 + t, -D2 + 0.14, HS, H)]   # seat cushion to HS; back cushion to H
     return b
 
 
-def glass_table(length, width, h=0.40):
-    L, W, t = length / 2, width / 2, 0.03
-    b = [("glass", -L, L, -W, W, h - 0.012, h)]
-    b += [("metal", su * (L - 0.03) - t / 2, su * (L - 0.03) + t / 2, sw * (W - 0.03) - t / 2, sw * (W - 0.03) + t / 2, 0.0, h - 0.012) for su in (-1, 1) for sw in (-1, 1)]
-    b += [("metal", -L + 0.03, L - 0.03, sw * (W - 0.03) - t / 2, sw * (W - 0.03) + t / 2, h - 0.042, h - 0.012) for sw in (-1, 1)]
-    b += [("metal", su * (L - 0.03) - t / 2, su * (L - 0.03) + t / 2, -W + 0.03, W - 0.03, h - 0.042, h - 0.012) for su in (-1, 1)]
+def glass_table(item):
+    """a coffee table of the set: white metal frame, grey glass top at height_m"""
+    L, Wd, H = (fv(item, k) for k in ("length_m", "depth_m", "height_m"))
+    L2, W2, t, g = L / 2, Wd / 2, 0.03, 0.012
+    b = [("glass", -L2, L2, -W2, W2, H - g, H)]
+    b += [("metal", su * (L2 - 0.03) - t / 2, su * (L2 - 0.03) + t / 2, sw * (W2 - 0.03) - t / 2, sw * (W2 - 0.03) + t / 2, 0.0, H - g) for su in (-1, 1) for sw in (-1, 1)]
+    b += [("metal", -L2 + 0.03, L2 - 0.03, sw * (W2 - 0.03) - t / 2, sw * (W2 - 0.03) + t / 2, H - g - 0.03, H - g) for sw in (-1, 1)]
+    b += [("metal", su * (L2 - 0.03) - t / 2, su * (L2 - 0.03) + t / 2, -W2 + 0.03, W2 - 0.03, H - g - 0.03, H - g) for su in (-1, 1)]
     return b
+
+
+def seg_d(p, a, b):
+    d = sub(b, a); t = max(0.0, min(1.0, dot(sub(p, a), d) / dot(d, d)))
+    return norm(sub(p, add(a, mul(d, t))))
+
+
+def rect_d(P, Q):
+    """the clear distance between two convex plan rectangles (0 if they overlap)"""
+    for R1, R2 in ((P, Q), (Q, P)):
+        if any(inside(p, R2) for p in R1):
+            return 0.0
+    o = lambda a, b, c: cross(sub(b, a), sub(c, a))
+    if any(o(P[i], P[(i + 1) % 4], Q[j]) * o(P[i], P[(i + 1) % 4], Q[(j + 1) % 4]) < 0 and o(Q[j], Q[(j + 1) % 4], P[i]) * o(Q[j], Q[(j + 1) % 4], P[(i + 1) % 4]) < 0 for i in range(4) for j in range(4)):
+        return 0.0
+    return min(min(seg_d(p, Q[i], Q[(i + 1) % 4]) for p in P for i in range(4)), min(seg_d(q, P[i], P[(i + 1) % 4]) for q in Q for i in range(4)))
 
 
 cx = (B[0] + C[0]) / 2
-FURNITURE = [("sofa (2 seats)", "sofa", (cx, 1.42), 0, seat(1.45, 2)),
-             ("armchair (left)", "armchair_left", (cx - 1.50, 2.50), 78, seat(0.74, 1)),
-             ("armchair (right)", "armchair_right", (cx + 1.50, 2.50), -78, seat(0.74, 1)),
-             ("low glass table", "table", (cx, 2.50), 0, glass_table(1.00, 0.55))]
+FURNITURE, foot = [], {}
+for r in LAYOUT:
+    item, c, a = r["item"], to_model((float(r["x"]), float(r["y"]))), math.radians(float(r["facing_deg"])) + TH
+    facing = math.degrees(math.atan2(math.cos(a), math.sin(a)))                              # the model's convention: 0 = +Z, positive towards +X
+    L, Dp = fv(item, "length_m"), fv(item, "depth_m")
+    t = math.radians(facing); f, rr = (math.sin(t), math.cos(t)), (math.cos(t), -math.sin(t))
+    foot[r["piece"]] = [add(c, add(mul(rr, u), mul(f, w))) for u, w in ((-L / 2, -Dp / 2), (L / 2, -Dp / 2), (L / 2, Dp / 2), (-L / 2, Dp / 2))]
+    FURNITURE.append((r["piece"] + " · " + item.replace("_", " "), r["piece"], c, facing, glass_table(item) if "table" in item else seat(item)))
 for _, name, c, facing, boxes in FURNITURE:
     furniture(name, c, facing, boxes)
+for item, r in FURN.items():                              # every piece of the set is placed, no more and no fewer
+    assert sum(1 for l in LAYOUT if l["item"] == item) == int(r["count"]), (item, "count")
+checks = {"table <-> seat": (SEAT_GAP, 9.0), "table <-> table": (TABLE_GAP, 9.0), "walkway behind B-C": (WALK, min(min(seg_d(p, B, C) for p in P) for P in foot.values()))}
+for (k1, P), (k2, Q) in ((a, b) for a in foot.items() for b in foot.items() if a[0] < b[0]):
+    t1, t2 = k1.startswith("T"), k2.startswith("T")
+    if t1 != t2:
+        checks["table <-> seat"] = (SEAT_GAP, min(checks["table <-> seat"][1], rect_d(P, Q)))
+    elif t1:
+        checks["table <-> table"] = (TABLE_GAP, min(checks["table <-> table"][1], rect_d(P, Q)))
+    else:
+        assert rect_d(P, Q) > 0.0, (k1, k2, "overlap")
+SHORT = [k for k, (need, got) in checks.items() if got < need - 1e-9]   # the rules not met by this first layout (reported in the viewer and by the study)
+foot_area = sum(abs(sarea(P)) for P in foot.values())
 
 r3 = lambda p: [round(p[0], 3), round(p[1], 3)]
 data = {
     "title": "Winter majlis · the existing corner seating",
-    "state": "EXISTING state (owner's measurements, 5 and 8 Dec 2026) · no design yet · no TV",
+    "state": "EXISTING state (owner's measurements, 5 and 8 Dec 2026) · the owner's furniture at its real sizes (10 Dec 2026) in a first layout · no design yet · no TV",
     "frame": "metres · origin E (the rear corner) on the paving · X along the open front B to C · Z from E towards the front · Y up",
     "measured": {"E-A (left wall)": EA, "E-D (right wall)": ED, "A-B": AB, "B-C (open front)": BC, "C-D": CD, "E-B (diagonal)": BE, "E-C (diagonal)": CE,
                  "deck height": DECK_H, "deck to the roof beams' underside": CEIL_H, "walls' height from the paving": WALL_H},
     "wall_angle_deg": round(math.degrees(wall_angle), 1),
     "vertices": {n: r3(p) for n, p in zip("EABCD", P5)},
-    "areas_m2": {"inside the posts": round(area_posts, 2), "deck": round(abs(sarea(deck)), 2), "roof": round(abs(sarea(roof)), 2)},
+    "areas_m2": {"inside the posts": round(area_posts, 2), "deck": round(abs(sarea(deck)), 2), "roof": round(abs(sarea(roof)), 2), "furniture footprint": round(foot_area, 2), "free inside the posts": round(area_posts - foot_area, 2)},
+    "furniture_checks": {k: {"rule": need, "min": round(got, 2), "ok": got >= need - 1e-9} for k, (need, got) in checks.items()},
     "assumed": [{"key": k, "value": v, "unit": u, "note": n} for k, v, u, n in ASSUMED]
-               + [{"key": "furniture", "value": None, "unit": "", "note": "the sofa, the two armchairs and the glass table: sizes and places schematic, to be re-arranged"},
+               + [{"key": "furniture", "value": None, "unit": "", "note": "the furniture: REAL sizes (data/furniture.csv, owner 10 Dec 2026); its places are a FIRST LAYOUT (data/furniture_layout.csv), not where the pieces stand today. Rules: tables ≥ 0.45 from the seats, the aisle between the tables and the walkway behind B-C ≥ 0.80 · " + ("all met" if not SHORT else "NOT met: " + "; ".join("%s %.2f (rule %.2f)" % (k, checks[k][1], checks[k][0]) for k in SHORT))},
                   {"key": "colours", "value": None, "unit": "", "note": "all colours approximate (no photo in photos/ yet); north not known: the light is not the sun"}],
     "heights": {"deck": DECK_H, "panel_top": round(DECK_H + PANEL_H, 3), "roof_underside": round(top, 3)},
     "materials": {
         "paving": {"color": "#93938f"}, "deck": {"color": "#8a5a3c"}, "walls": {"color": "#efece4"},
         "steel": {"color": "#2c2d2f"}, "panel": {"color": "#3b2f27"},
         "amber": {"color": "#e0a030", "opacity": 0.55},
-        "metal": {"color": "#f5f5f2"}, "cushion": {"color": "#e9e3d5"}, "glass": {"color": "#bfe3ea", "opacity": 0.35},
+        "metal": {"color": "#f5f5f2"}, "wood": {"color": "#d8b98c"}, "cushion": {"color": "#8e8f8d"}, "glass": {"color": "#6f7478", "opacity": 0.55},
     },
     "finishes": {
         "deck": [{"id": "brown", "label": "current brown", "color": "#8a5a3c"}, {"id": "sandy-grey", "label": "sandy grey", "color": "#b9b1a0"}, {"id": "beige", "label": "light beige", "color": "#e3d5bb"}],
@@ -250,4 +306,7 @@ def lines(v):                                             # one list item per li
 body = "{\n" + ",\n".join(" %s: %s" % (json.dumps(k), lines(v)) for k, v in data.items()) + "\n}"
 (HERE / "majlis_existing.js").write_text(head + "window.WINTER_MAJLIS = " + body + ";\n", encoding="utf-8", newline="\n")
 print("wall angle %.1f deg | inside the posts %.2f m2 | deck %.2f m2 | roof %.2f m2 | %d prisms | %d roof beams" % (math.degrees(wall_angle), area_posts, abs(sarea(deck)), abs(sarea(roof)), len(parts), nb))
+print("furniture: %d pieces, footprint %.2f m2, free inside the posts %.2f m2 | " % (len(LAYOUT), foot_area, area_posts - foot_area) + " | ".join("%s %.2f (rule %.2f) %s" % (k, got, need, "ok" if got >= need - 1e-9 else "SHORT") for k, (need, got) in checks.items()))
+for (k1, P), (k2, Q) in ((a, b) for a in foot.items() for b in foot.items() if a[0] < b[0]):
+    if rect_d(P, Q) < 0.6: print("  %s-%s %.2f" % (k1, k2, rect_d(P, Q)))
 print("vertices:", {n: r3(p) for n, p in zip("EABCD", P5)})

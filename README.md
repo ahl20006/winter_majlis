@@ -14,7 +14,7 @@ Redesign the existing covered corner seating of the farm into a **winter and Ram
 ## Workflow (as the house)
 
 - `photos/` · the site photos of the existing seating (numbered; referenced from the data).
-- `data/` · the measurements and the design data as CSV (`measurements.csv`: `item,description,value_m,photo,notes`).
+- `data/` · the measurements and the design data as CSV (`measurements.csv`: `item,description,value_m,photo,notes`; `furniture.csv`: the owner's set at its real sizes; `furniture_layout.csv`: where each piece stands in the first layout).
 - `studies/` · the Typst studies (options, checks, sketches), one file per study.
 - `output/` · the compiled PDFs.
 - a presentation set from the studies, once there is something to show.
@@ -38,7 +38,8 @@ Open items:
 - photos;
 - the distance to the house door;
 - the deck's and the roof's projection beyond the posts' line (≈ 0.25 m computed, to confirm on site);
-- the spacing between the two front posts;
 - the height of the two half-panels.
 
-Closed: the left short side A–B = 1.40 (owner, 8 Dec 2026), the same as C–D; the pentagon is closed (wall angle at E ≈ 109°).
+Closed: the left short side A–B = 1.40 (owner, 8 Dec 2026), the same as C–D; the pentagon is closed (wall angle at E ≈ 109°). The two front posts are 4.70 apart face to face; the deck's front edge (4.92) projects past them; the drawing is kept as it is (owner, 10 Dec 2026).
+
+The furniture (owner, 10 Dec 2026): 2 two-seat sofas 1.20 × 0.67, 4 chairs 0.65 × 0.67 (seat 0.40, arms 0.57, back 0.71; white metal, light wood armrests, grey cushions) and 2 coffee tables 0.94 × 0.50 × 0.35 (grey glass): `data/furniture.csv`, drawn on the plan and in the 3D model in a first layout (`data/furniture_layout.csv`).

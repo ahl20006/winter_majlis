@@ -20,3 +20,4 @@ vertex_D,pentagon vertex: the post at the right wall's end,,,x 4.100; y 0.000
 vertex_C,pentagon vertex: the right front post,,,x 3.962; y 1.393
 vertex_B,pentagon vertex: the left front post,,,x -0.007; y 4.300
 vertex_A,pentagon vertex: the post at the left wall's end,,,x -1.368; y 3.971; with A-B 1.40 (owner 8 Dec 2026)
+front_posts_spacing,between the two front posts (face to face),4.70,,the deck's front edge 4.92 projects past the posts; the drawing is kept as it is (owner)

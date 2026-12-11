@@ -1,0 +1,4 @@
+item,count,length_m,depth_m,height_m,seat_height_m,arm_height_m,notes
+sofa_2seat,2,1.20,0.67,0.71,0.40,0.57,"white metal frame, light wood armrests, grey cushions (seat + back)"
+chair_1seat,4,0.65,0.67,0.71,0.40,0.57,same set as the sofa
+coffee_table,2,0.94,0.50,0.35,,,"white metal frame, grey glass top"

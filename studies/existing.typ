@@ -35,6 +35,13 @@
 #let ge-angle = m("google_earth_wall_angle")    // degrees, approximate
 #let ga = str(calc.round(ge-angle))             // shown without decimals: it is approximate
 #let tol = 0.05                                 // mismatches above this are reported
+// ---------- The furniture (data/furniture.csv: the owner's set at its real sizes, 10 Dec 2026; data/furniture_layout.csv: a first layout) ----------
+#let furn = csv("../data/furniture.csv", row-type: dictionary)
+#let frow(item) = furn.find(r => r.item == item)
+#let layout = csv("../data/furniture_layout.csv", row-type: dictionary)
+#let rule-seat = 0.45                           // a table to any seat
+#let rule-walk = 0.80                           // the aisle between the two tables; the walkway behind the posts' line B–C
+#let wood = rgb("#d8b98c")
 
 // ---------- Helpers ----------
 #let f2(v) = { let r = int(calc.round(calc.abs(v) * 100)); let d = calc.rem(r, 100); (if v < -0.004 { "−" } else { "" }) + str(calc.quo(r, 100)) + "." + (if d < 10 { "0" } else { "" }) + str(d) }
@@ -127,7 +134,7 @@
 
 // ---------- Title ----------
 #text(17pt, weight: "bold", fill: green)[Winter majlis · the existing corner seating · the pentagon closed (A–B = #f2(AB))]\
-#text(8.5pt, fill: gray)[The owner's existing covered seating in the yard's corner (his old house) · data/measurements.csv, first site visit 5 Dec 2026, the owner's reading and A–B of 8 Dec 2026 · existing state only, no design · metres · plan 1 m = 3.2 cm]
+#text(8.5pt, fill: gray)[The owner's existing covered seating in the yard's corner (his old house) · data/measurements.csv, first site visit 5 Dec 2026, the owner's reading and A–B of 8 Dec 2026 · the owner's furniture at its real sizes (10 Dec 2026) in a first layout · existing state only, no design · metres · plan 1 m = 3.2 cm]
 #v(4pt)
 
 // ---------- Plan geometry: the open front B–C along the bottom, the rear corner E above ----------
@@ -147,6 +154,27 @@
 #let ps = 0.10                                  // the posts' symbol (the section is not measured)
 #let pw = 0.07                                  // the half-panels' band (the thickness is not measured)
 #let Q5 = (E, A, B, C, D)
+// the furniture: the layout CSV is in the vertex frame of measurements.csv (origin E, x along E → D, y towards the seating); this plan is that frame reflected (the front at the bottom)
+#let tD = dir(sub(D, E))
+#let to-plan(p) = add(E, pol(len(p), tD - dir(p)))
+#let plan-ang(a) = tD - a * 1deg
+#let seg-d(p, a, b) = { let d = sub(b, a); let t = calc.max(0, calc.min(1, dot(sub(p, a), d) / dot(d, d))); dist(p, add(a, mul(d, t))) }
+#let pin(p, Q) = { let sg = if sarea(Q) > 0 { 1 } else { -1 }; range(4).all(i => sg * cross(sub(Q.at(calc.rem(i + 1, 4)), Q.at(i)), sub(p, Q.at(i))) >= 0) }
+#let rect-d(P, Q) = if P.any(p => pin(p, Q)) or Q.any(q => pin(q, P)) { 0.0 } else { calc.min(..P.map(p => calc.min(..range(4).map(i => seg-d(p, Q.at(i), Q.at(calc.rem(i + 1, 4)))))), ..Q.map(q => calc.min(..range(4).map(i => seg-d(q, P.at(i), P.at(calc.rem(i + 1, 4))))))) }
+#let F = layout.map(r => {
+  let it = frow(r.item); let L = float(it.length_m); let Dp = float(it.depth_m)
+  let c = to-plan((float(r.x), float(r.y))); let fd = pol(1, plan-ang(float(r.facing_deg))); let rr = perp(fd)
+  let at(u, w) = add(c, add(mul(rr, u), mul(fd, w)))
+  (piece: r.piece, item: r.item, tab: r.item.contains("table"), c: c, L: L, Dp: Dp, at: at, pts: (at(-L / 2, -Dp / 2), at(L / 2, -Dp / 2), at(L / 2, Dp / 2), at(-L / 2, Dp / 2)))
+})
+#let ts-min = { let m = 99.0; for a in F { for b in F { if a.tab and not b.tab { m = calc.min(m, rect-d(a.pts, b.pts)) } } }; m }
+#let tt-min = { let m = 99.0; for a in F { for b in F { if a.tab and b.tab and a.piece != b.piece { m = calc.min(m, rect-d(a.pts, b.pts)) } } }; m }
+#let front-min = calc.min(..F.map(f => calc.min(..f.pts.map(p => seg-d(p, B, C)))))
+#let foot = F.map(f => poly-area(f.pts)).sum()
+#let short = ()
+#for a in F { for b in F { if a.tab and not b.tab and rect-d(a.pts, b.pts) < rule-seat - 0.001 { short.push(b.piece + " " + f2(rect-d(a.pts, b.pts)) + " from " + a.piece) } } }
+#for f in F { if not f.pts.all(p => range(5).all(i => { let q = Q5.at(i); let d = unit(sub(Q5.at(calc.rem(i + 1, 5)), q)); (if sarea(Q5) > 0 { 1 } else { -1 }) * cross(d, sub(p, q)) >= 0.049 })) { issues.push(f.piece + " is outside the posts' line") } }
+#for r in furn { if layout.filter(l => l.item == r.item).len() != int(r.count) { issues.push(r.item + ": " + r.count + " in furniture.csv, " + str(layout.filter(l => l.item == r.item).len()) + " placed") } }
 #let deck-edge = off-poly(Q5, open3(p-front, 0.0))        // E, A', (corner at A), (corner at B), (corner at C), ...: the deck past the three open sides
 #let roof-edge = off-poly(Q5, open3(p-front, w-roof))     // the roof: the same, and over the walls
 
@@ -186,6 +214,16 @@
     line(B, E, stroke: (paint: soft, thickness: 0.6pt, dash: "dashed")); line(C, E, stroke: (paint: soft, thickness: 0.6pt, dash: "dashed"))
     content(add(lerp(E, B, 0.62), mul(perp(unit(sub(B, E))), 0.09)), angle: dir(sub(E, B)), text(7pt, fill: soft)[diagonal B–E #f2(BE)])
     content(add(lerp(E, C, 0.62), mul(perp(unit(sub(C, E))), 0.09)), angle: dir(sub(C, E)), text(7pt, fill: soft)[diagonal C–E #f2(CE)])
+    // the owner's furniture at its real sizes, in the first layout of data/furniture_layout.csv (grey; the armrests light wood, the back cushion darker)
+    for f in F {
+      line(..f.pts, close: true, fill: if f.tab { rgb("#cfd4d6") } else { rgb("#b4b4b0") }, stroke: 0.5pt + dark)
+      if not f.tab {
+        let W = f.L / 2 - 0.06; let Dp = f.Dp / 2
+        line((f.at)(-W, -Dp), (f.at)(W, -Dp), (f.at)(W, -Dp + 0.14), (f.at)(-W, -Dp + 0.14), close: true, fill: rgb("#8e8f8d"), stroke: none)
+        for su in (-1, 1) { line((f.at)(su * W, -Dp), (f.at)(su * f.L / 2, -Dp), (f.at)(su * f.L / 2, Dp), (f.at)(su * W, Dp), close: true, fill: wood, stroke: none) }
+      }
+      content(f.c, text(5.5pt, weight: "bold", fill: if f.tab { dark } else { white })[#f.piece])
+    }
     // the two walls (nominal band outside the deck)
     line(E, A, add(A, mul(nA, wt)), Eout, close: true, fill: dark, stroke: none)
     line(E, D, add(D, mul(nD, wt)), Eout, close: true, fill: dark, stroke: none)
@@ -223,8 +261,8 @@
     content((BC - 0.06, -p-front - 0.07), anchor: "north-east", text(6.5pt)[post C · right front])
     content(add(D, (0.45, 0.42)), anchor: "west", text(6.5pt)[post D, at the\ right wall's end])
     // labels
-    content((3.3, 1.1), align(center, text(8.5pt)[*deck +#f2(deck-h)*\ #text(6.5pt, fill: amber.darken(25%))[flat roof over it,\ underside +#f2(ceil-h) above the deck]]))
-    content((1.55, 0.3), box(fill: sand, inset: 1.5pt, text(7.5pt)[inside the posts *#f2(area) m²*]))
+    content((3.55, 0.36), align(center, text(7.5pt)[*deck +#f2(deck-h)* · #text(6pt, fill: amber.darken(25%))[flat roof over it, underside +#f2(ceil-h)]]))
+    content((1.3, 0.36), box(fill: sand, inset: 1.5pt, text(7.5pt)[inside the posts *#f2(area) m²* · furniture #f2(foot) · free #f2(area - foot)]))
     content(add(lerp(E, A, 0.5), mul(nA, 1.0)), angle: dir(sub(E, A)), text(6.5pt, fill: soft)[LEFT WALL · a long stepped crack (rear-left): to inspect])
     content(add(lerp(E, D, 0.5), mul(nD, 1.0)), angle: dir(sub(D, E)), text(6.5pt, fill: soft)[RIGHT WALL])
     content(add(lerp(A, B, 0.5), mul(out(A, B), 1.0)), angle: dir(sub(B, A)), text(6.5pt, fill: panel)[left short side · dark half-height panel])
@@ -248,6 +286,8 @@
     content(add(s0, (2.2, 0.03)), anchor: "west", text(6.5pt, fill: soft)[1 m = 3.2 cm · black = measured · #text(fill: amber.darken(25%))[amber dashed = the deck / roof edge, computed: to confirm on site] · walls, posts and panels: nominal thickness])
   }),
   [
+    #set text(8.3pt)
+    #set par(leading: 0.5em)
     #text(11pt, weight: "bold", fill: green)[The pentagon E–A–B–C–D]
     #v(-2pt)
     #table(columns: (auto, auto, 1fr), stroke: none, inset: 2.6pt, fill: (_, y) => if calc.even(y) { rgb("#efece4") },
@@ -282,6 +322,14 @@
     - *Drawn (amber):* #f2(p-front) m past the three open sides (the deck then #f2(deck-open) m²) and the roof ≈ #f2(w-roof) m over the walls: #f2(ge-area) m², perimeter #f2(perim-model) m. On the open sides alone #f2(ge-area) m² would need #f2(d-open) m, which the depth does not allow.
     - #box(fill: rgb("#f6e7c8"), inset: 3pt, radius: 2pt)[*Projection ≈ #f2(proj-lo) to #f2(proj-hi) m (say 0.25) beyond the posts' line · to confirm on site.*]
     - The walls' second readings (4.30 / 4.20) equal the two diagonals (#f2(BE) / #f2(CE)): probably the diagonals read again. The walls are taken at #f2(EA) / #f2(ED).
+    #v(2pt)
+    #text(11pt, weight: "bold", fill: green)[The furniture (owner, 10 Dec 2026) · a first layout, not today's places]
+    #v(-2pt)
+    #table(columns: (auto, auto, auto, auto, auto, 1fr), stroke: none, inset: 2.3pt, fill: (_, y) => if calc.even(y) { rgb("#efece4") },
+      [*Piece*], [*n*], [*L × D × H*], [*seat*], [*arm*], [*What*],
+      ..furn.map(r => ([#raw(r.item)], [#r.count], [#r.length_m × #r.depth_m × #r.height_m], [#r.seat_height_m], [#r.arm_height_m], [#r.notes])).flatten(),
+    )
+    #text(7.5pt)[S1 S2 the sofas, C1–C4 the chairs, T1 T2 the tables (`data/furniture_layout.csv`). Footprint *#f2(foot) m²* of #f2(area) m² inside the posts: *#f2(area - foot) m² free*. Rules: a table ≥ #f2(rule-seat) from every seat → *#f2(ts-min)* #if short.len() > 0 [#text(fill: red, weight: "bold")[SHORT (#short.join("; "))]] else [✓]; the aisle between the two tables ≥ #f2(rule-walk) → #f2(tt-min) #if tt-min >= rule-walk - 0.001 [✓] else [#text(fill: red)[SHORT]]; the walkway behind the posts' line B–C ≥ #f2(rule-walk) → #f2(front-min) #if front-min >= rule-walk - 0.001 [✓] else [#text(fill: red)[SHORT]] (+ the deck's projection beyond the posts, ≈ #f2(p-front), not counted).]
     #if issues.len() == 0 { text(fill: green, weight: "bold")[✓ The CSV's vertices match the computed pentagon; A–B closes at #f2(AB) m; the pentagon is convex (540°).] } else { block(fill: rgb("#fbe3dd"), inset: 5pt, radius: 2pt)[#text(fill: red, weight: "bold")[WARNING]\ #issues.map(i => [• #i]).join(linebreak())] }
   ],
 )
@@ -357,7 +405,7 @@
       [The electrics], [open: decided in the design; the supply point to note],
       [Photos], [open: none in `photos/` yet],
       [The distance to the house door], [open],
-      [The spacing between the two front posts], [B–C #f2(BC) by the owner's reading: confirm it is post to post],
+      [#text(fill: green)[*The spacing between the two front posts*]], [#text(fill: green)[closed: #f2(m("front_posts_spacing")) face to face (owner, 10 Dec 2026); the deck's front edge is the #f2(BC): it projects past the posts; the drawing is kept as it is (owner)]],
       [The height of the two half-panels], [open (item 6)],
     )
   ],
