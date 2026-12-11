@@ -4,7 +4,7 @@ Run from anywhere:   python winter_majlis/3d/build_model.py
 Reads  ../data/measurements.csv  (the owner's measurements; the same pentagon E-A-B-C-D as studies/existing.typ),
        ../data/furniture.csv     (the real sizes of the owner's set, 10 Dec 2026: model functions only, NOT placed: the arrangement is not part of existing-v1)
        ../data/site_features.csv (the two trees, the electrical as found, the crack: approximate positions)
-Writes majlis_existing.js        (window.WINTER_MAJLIS: every solid as a vertical prism = a plan polygon + two heights), read by viewer.html.
+Writes majlis_existing.js        (window.WINTER_MAJLIS: every solid as a vertical prism = a plan polygon + two heights; the trees as explicit meshes), read by viewer.html.
 
 Model frame (metres): the origin is E, the rear corner, on the paving; X runs along the open front from B to C (the left wall is on the
 left when you look from the yard to the corner); Z runs from E towards the front; Y is up (paving 0.00, deck +0.30).
@@ -248,20 +248,81 @@ def ngon(c, r, n=12):
     return [add(c, (r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))) for i in range(n)]
 
 
+def mesh(name, group, mat, verts, faces):
+    """an explicit mesh (the trees): vertices [x, y, z] in the model frame and triangles as index triples; drawn by the viewer's mesh case"""
+    parts.append({"name": name, "group": group, "mat": mat, "verts": [[round(v, 4) for v in vv] for vv in verts], "faces": faces})
+
+
+def tube(name, group, mat, c, y0, r0, y1, r1, n=8, cap=True):
+    """a tapered tube round the vertical axis through the plan point c: radius r0 at the height y0, r1 at y1"""
+    ring = lambda y, r: [[c[0] + r * math.cos(2 * math.pi * i / n), y, c[1] + r * math.sin(2 * math.pi * i / n)] for i in range(n)]
+    verts = ring(y0, r0) + ring(y1, r1)
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces += [[i, n + i, n + j], [i, n + j, j]]
+    if cap:
+        verts.append([c[0], y1, c[1]])
+        faces += [[n + i, 2 * n, n + (i + 1) % n] for i in range(n)]
+    mesh(name, group, mat, verts, faces)
+
+
+def blade(name, mat, base, y, ang, L, w0=0.14, w1=0.03, t=0.012, droop_deg=12.0):
+    """one branch: a thin flat tapered blade from the trunk's surface at (base, y) outwards along ang (plan, radians), its tip drooping droop_deg"""
+    d, q = (math.cos(ang), math.sin(ang)), (-math.sin(ang), math.cos(ang))
+    tip = add(base, mul(d, L)); yt = y - L * math.sin(math.radians(droop_deg))
+    V = []
+    for (cp, yy, w) in ((base, y, w0), (tip, yt, w1)):
+        for su in (-1, 1):
+            for sy in (-1, 1):
+                V.append([cp[0] + q[0] * su * w / 2, yy + sy * t / 2, cp[1] + q[1] * su * w / 2])
+    # vertex order: base(-w,-t) base(-w,+t) base(+w,-t) base(+w,+t) tip(-w,-t) tip(-w,+t) tip(+w,-t) tip(+w,+t)
+    F = [[1, 3, 7], [1, 7, 5], [0, 6, 2], [0, 4, 6], [0, 1, 5], [0, 5, 4], [2, 7, 3], [2, 6, 7], [0, 2, 3], [0, 3, 1], [4, 5, 7], [4, 7, 6]]
+    mesh(name, "trees", mat, V, F)
+
+
+PINES = {"TREE1": (8, 1.10, 0.0), "TREE2": (6, 0.90, 0.35)}   # tiers, the lowest tier's branch length, dry_ratio (owner, 11 Dec 2026)
+
+
+def pine(fid, c, h, tiers, L0, dry_ratio, dia, seed=7):
+    """a Norfolk Island pine (Araucaria): a straight thin tapered trunk, flat horizontal well-separated tiers of 5 blades each,
+    the lower trunk bare, the tiers shrinking towards the top, a short upright leader; dry_ratio of the middle and upper blades dry brown"""
+    import random
+    rnd = random.Random(seed)
+    R = dia / 2
+    # the planter: a round bed edged with a ring of grey pavers, low dark-green ground plants inside
+    prism(fid + "_bed", "trees", "soil", ngon(c, R - 0.12, 24), 0.0, 0.06)
+    npav = max(10, int(round(2 * math.pi * R / 0.25)))
+    for i in range(npav):
+        a0, a1 = 2 * math.pi * i / npav + 0.02, 2 * math.pi * (i + 1) / npav - 0.02
+        prism("%s_paver_%d" % (fid, i), "trees", "paver", [add(c, (rr * math.cos(a), rr * math.sin(a))) for rr, a in ((R - 0.12, a0), (R, a0), (R, a1), (R - 0.12, a1))], 0.0, 0.12)
+    for i in range(7):
+        a, rr = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.2, R - 0.3)
+        pc = add(c, (rr * math.cos(a), rr * math.sin(a)))
+        prism("%s_plant_%d" % (fid, i), "trees", "groundcover", ngon(pc, rnd.uniform(0.1, 0.18), 8), 0.06, rnd.uniform(0.18, 0.3))
+    # the trunk: dia 0.12 at the base -> 0.03 at the top, the full height
+    tube(fid + "_trunk", "trees", "bark", c, 0.06, 0.06, h, 0.015, n=8)
+    # the tiers (whorls) of branches: from 0.25 h up to just under the leader, evenly spaced, 5 blades each, each tier turned ~30 deg against the one below
+    y0, y1 = 0.25 * h, h - 0.45
+    for k in range(tiers):
+        y = y0 + (y1 - y0) * k / (tiers - 1)
+        L = L0 - (L0 - 0.25) * k / (tiers - 1)
+        r_trunk = 0.06 - (0.06 - 0.015) * (y - 0.06) / (h - 0.06)
+        for i in range(5):
+            ang = math.radians(k * 30 + i * 72 + 11)
+            dry = k >= tiers // 3 and rnd.random() < dry_ratio
+            blade("%s_t%d_b%d" % (fid, k, i), "dry" if dry else "needle", add(c, (r_trunk * math.cos(ang), r_trunk * math.sin(ang))), y, ang, L, w0=0.10 + 0.05 * L / L0, w1=0.03)
+    # the leader: a short upright tuft at the very top
+    tube(fid + "_leader", "trees", "needle", c, h - 0.35, 0.045, h + 0.12, 0.008, n=6)
+    return c, h
+
+
 def tree(fid):
-    """a Norfolk pine, schematic: a round planter, a trunk cylinder, stacked cones (each cone as three shrinking tiers)"""
     pos, sz = kv(FEAT[fid]["approx_position"]), kv(FEAT[fid]["size"])
     c, dia, h = to_model((pos["x"], pos["y"])), sz["dia"], sz["height"]
     assert not inside(c, deck), (fid, "on the deck")
-    prism(fid + "_planter", "trees", "planter", ngon(c, dia / 2), 0.0, 0.45)
-    prism(fid + "_trunk", "trees", "trunk", ngon(c, 0.06, 8), 0.45, h)
-    y, cones = 1.2, 4
-    step = (h - y) / cones
-    for k in range(cones):
-        r0 = 0.25 + (cones - k) * 0.22                        # the cone's base radius, smaller towards the top
-        for j in range(3):
-            prism("%s_cone%d_%d" % (fid, k, j), "trees", "foliage", ngon(c, r0 * (1 - j / 3)), y + k * step + j * step * 0.3, y + k * step + (j + 1) * step * 0.3)
-    return c, h
+    tiers, L0, dry = PINES[fid]
+    return pine(fid, c, h, tiers, L0, dry, dia, seed=len(fid) + ord(fid[-1]))
 
 
 TREES = {fid: tree(fid) for fid in ("TREE1", "TREE2")}
@@ -321,7 +382,7 @@ data = {
         "steel": {"color": "#2c2d2f"}, "panel": {"color": "#3b2f27"},
         "amber": {"color": "#e0a030", "opacity": 0.55},
         "metal": {"color": "#f5f5f2"}, "wood": {"color": "#d8b98c"}, "pad": {"color": "#e6e0d2"}, "glass": {"color": "#6b4a2a", "opacity": 0.55},
-        "planter": {"color": "#a06a48"}, "trunk": {"color": "#5a4030"}, "foliage": {"color": "#3e6b3a"}, "shade": {"color": "#ead9b8"}, "wire": {"color": "#1e1e1e"}, "socket": {"color": "#f6f6f2"}, "crack": {"color": "#3a2b22"},
+        "bark": {"color": "#7d6e60"}, "needle": {"color": "#2f5a2c"}, "dry": {"color": "#b56a2a"}, "paver": {"color": "#9b9a95"}, "soil": {"color": "#5a4632"}, "groundcover": {"color": "#3b6d36"}, "shade": {"color": "#ead9b8"}, "wire": {"color": "#1e1e1e"}, "socket": {"color": "#f6f6f2"}, "crack": {"color": "#3a2b22"},
     },
     "finishes": {
         "deck": [{"id": "brown", "label": "current brown", "color": "#8a5a3c"}, {"id": "sandy-grey", "label": "sandy grey", "color": "#b9b1a0"}, {"id": "beige", "label": "light beige", "color": "#e3d5bb"}],

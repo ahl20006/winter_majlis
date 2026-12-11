@@ -5,7 +5,7 @@
 <title>Winter majlis · the existing seating · 3D</title>
 <!-- viewer.html · Winter majlis · the EXISTING corner seating in 3D (no design yet, NO TV).
      Opens by double-click (file://): no server, no fetch. It reads majlis_existing.js (window.WINTER_MAJLIS, written by build_model.py
-     from data/measurements.csv) and builds every solid as a vertical prism with three.js r147 from lib/.
+     from data/measurements.csv) and builds every solid as a vertical prism (the trees as explicit meshes) with three.js r147 from lib/.
      Orbit: left drag · zoom: wheel · pan: right drag.
      URL options (for screenshots): ?view=reset|top|front|inside &roof=0 &furniture=0 &labels=0 &deck=brown|sandy-grey|beige &walls=off-white|beige|warm-grey &ui=0 -->
 <style>
@@ -90,12 +90,19 @@
   });
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x1c1c1c, transparent: true, opacity: 0.28 });
 
-  // every part is a vertical prism: its plan polygon [x, z] between the heights y0 and y1
+  // every part is a vertical prism (its plan polygon [x, z] between the heights y0 and y1), or an explicit mesh (verts [x, y, z] + triangles: the trees)
   const groups = {};
   data.parts.forEach(p => {
-    const shape = new THREE.Shape(p.poly.map(v => new THREE.Vector2(v[0], -v[1])));
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: p.y1 - p.y0, bevelEnabled: false });
-    geo.rotateX(-Math.PI / 2); geo.translate(0, p.y0, 0);
+    let geo;
+    if (p.faces) {
+      geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(p.verts.flat(), 3));
+      geo.setIndex(p.faces.flat()); geo.computeVertexNormals();
+    } else {
+      const shape = new THREE.Shape(p.poly.map(v => new THREE.Vector2(v[0], -v[1])));
+      geo = new THREE.ExtrudeGeometry(shape, { depth: p.y1 - p.y0, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2); geo.translate(0, p.y0, 0);
+    }
     const mesh = new THREE.Mesh(geo, mats[p.mat]);
     const clear = mats[p.mat].transparent;
     mesh.name = p.name; mesh.castShadow = !clear; mesh.receiveShadow = true; if (clear) mesh.renderOrder = 2;
