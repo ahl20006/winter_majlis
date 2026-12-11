@@ -1,0 +1,9 @@
+id,type,location,approx_position,size,status,note
+TREE1,tree (Norfolk pine),outside the deck next to the short side A-B; against the boundary wall that continues the line of wall E-A,x -1.14; y 5.00 (vertex frame: the planter's centre ~0.9 beyond A along the wall and ~0.55 off its face),planter dia 1.0; height 5.5,FIXED (stays),approx. position
+TREE2,tree (Norfolk pine),outside the deck next to the short side C-D; against the boundary wall that continues the line of wall E-D,x 5.10; y 0.65 (vertex frame: ~1.0 beyond D along the wall and ~0.65 off its face),planter dia 1.2; height 4.0,FIXED (stays),approx. position; many dry brown branches - needs care
+LIGHT1,pendant light,the ceiling near its centre,x 1.34; y 1.93 (vertex frame: the pentagon's centroid); plate at the ceiling h 2.82,cluster of 3 lamp shades on a round ceiling plate,as found,approx. position
+WIRE-L,loose cable stub,the top of wall E-A near corner E; just under the ceiling beam,along 0.30 from E; h 2.75,,as found,ASSUMPTION: on wall E-A (the owner will confirm); approx. position
+WIRE-R,loose cable stub,the top of wall E-D; just under the ceiling beam,along 2.00 from E; h 2.75,,as found,ASSUMPTION: on wall E-D (the owner will confirm); its place along the wall was not measured: approx.
+SKT1,switched socket,wall E-D; high (approx 0.40 below the ceiling); approx 1.2 m from corner E,along 1.20 from E; h 2.42,one switched socket,as found,ASSUMPTION: on wall E-D (the owner will confirm); approx. position
+CRACK1,crack (stepped; diagonal),wall E-A; starts near the top close to corner E and runs down towards the floor; follows the block joints,along 0.30 to 1.80 from E; h 2.70 down to 0.40 (stepped; the drawn path is schematic),approx 3 m on the face,to be inspected before any chasing,ASSUMPTION: on wall E-A (the owner will confirm)
+CEILING,ceiling,over the whole seating,,,as found,dark brown timber-look beams over translucent yellowish panels

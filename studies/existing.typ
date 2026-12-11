@@ -1,4 +1,5 @@
 // existing.typ · Winter majlis · the EXISTING covered corner seating, drawn as a PENTAGON E–A–B–C–D from the owner's measurements (owner's correction, 8 Dec 2026). No design yet.
+// Existing state v1 (frozen, 10 Dec 2026): sheets 3–6 record the furniture inventory, the fixed site features (two trees), the electrical as found and the crack. Record only: no arrangement, no proposal.
 // The first drawing (commit 9fef142) read the seating as a triangle: that was wrong. A–B = 1.40 (owner, 8 Dec 2026) closes the pentagon: all five sides and two diagonals are measured.
 // Compile from the repo root:  typst compile --root . studies/existing.typ output/winter_majlis.pdf
 // Every length comes from data/measurements.csv; nothing is invented: what is computed and not measured (the deck / roof projection) is drawn amber / dashed and marked "to confirm on site".
@@ -35,13 +36,6 @@
 #let ge-angle = m("google_earth_wall_angle")    // degrees, approximate
 #let ga = str(calc.round(ge-angle))             // shown without decimals: it is approximate
 #let tol = 0.05                                 // mismatches above this are reported
-// ---------- The furniture (data/furniture.csv: the owner's set at its real sizes, 10 Dec 2026; data/furniture_layout.csv: a first layout) ----------
-#let furn = csv("../data/furniture.csv", row-type: dictionary)
-#let frow(item) = furn.find(r => r.item == item)
-#let layout = csv("../data/furniture_layout.csv", row-type: dictionary)
-#let rule-seat = 0.45                           // a table to any seat
-#let rule-walk = 0.80                           // the aisle between the two tables; the walkway behind the posts' line B–C
-#let wood = rgb("#d8b98c")
 
 // ---------- Helpers ----------
 #let f2(v) = { let r = int(calc.round(calc.abs(v) * 100)); let d = calc.rem(r, 100); (if v < -0.004 { "−" } else { "" }) + str(calc.quo(r, 100)) + "." + (if d < 10 { "0" } else { "" }) + str(d) }
@@ -134,7 +128,7 @@
 
 // ---------- Title ----------
 #text(17pt, weight: "bold", fill: green)[Winter majlis · the existing corner seating · the pentagon closed (A–B = #f2(AB))]\
-#text(8.5pt, fill: gray)[The owner's existing covered seating in the yard's corner (his old house) · data/measurements.csv, first site visit 5 Dec 2026, the owner's reading and A–B of 8 Dec 2026 · the owner's furniture at its real sizes (10 Dec 2026) in a first layout · existing state only, no design · metres · plan 1 m = 3.2 cm]
+#text(8.5pt, fill: gray)[The owner's existing covered seating in the yard's corner (his old house) · data/measurements.csv, first site visit 5 Dec 2026, the owner's reading and A–B of 8 Dec 2026 · existing state only, no design · metres · plan 1 m = 3.2 cm]
 #v(4pt)
 
 // ---------- Plan geometry: the open front B–C along the bottom, the rear corner E above ----------
@@ -154,27 +148,6 @@
 #let ps = 0.10                                  // the posts' symbol (the section is not measured)
 #let pw = 0.07                                  // the half-panels' band (the thickness is not measured)
 #let Q5 = (E, A, B, C, D)
-// the furniture: the layout CSV is in the vertex frame of measurements.csv (origin E, x along E → D, y towards the seating); this plan is that frame reflected (the front at the bottom)
-#let tD = dir(sub(D, E))
-#let to-plan(p) = add(E, pol(len(p), tD - dir(p)))
-#let plan-ang(a) = tD - a * 1deg
-#let seg-d(p, a, b) = { let d = sub(b, a); let t = calc.max(0, calc.min(1, dot(sub(p, a), d) / dot(d, d))); dist(p, add(a, mul(d, t))) }
-#let pin(p, Q) = { let sg = if sarea(Q) > 0 { 1 } else { -1 }; range(4).all(i => sg * cross(sub(Q.at(calc.rem(i + 1, 4)), Q.at(i)), sub(p, Q.at(i))) >= 0) }
-#let rect-d(P, Q) = if P.any(p => pin(p, Q)) or Q.any(q => pin(q, P)) { 0.0 } else { calc.min(..P.map(p => calc.min(..range(4).map(i => seg-d(p, Q.at(i), Q.at(calc.rem(i + 1, 4)))))), ..Q.map(q => calc.min(..range(4).map(i => seg-d(q, P.at(i), P.at(calc.rem(i + 1, 4))))))) }
-#let F = layout.map(r => {
-  let it = frow(r.item); let L = float(it.length_m); let Dp = float(it.depth_m)
-  let c = to-plan((float(r.x), float(r.y))); let fd = pol(1, plan-ang(float(r.facing_deg))); let rr = perp(fd)
-  let at(u, w) = add(c, add(mul(rr, u), mul(fd, w)))
-  (piece: r.piece, item: r.item, tab: r.item.contains("table"), c: c, L: L, Dp: Dp, at: at, pts: (at(-L / 2, -Dp / 2), at(L / 2, -Dp / 2), at(L / 2, Dp / 2), at(-L / 2, Dp / 2)))
-})
-#let ts-min = { let m = 99.0; for a in F { for b in F { if a.tab and not b.tab { m = calc.min(m, rect-d(a.pts, b.pts)) } } }; m }
-#let tt-min = { let m = 99.0; for a in F { for b in F { if a.tab and b.tab and a.piece != b.piece { m = calc.min(m, rect-d(a.pts, b.pts)) } } }; m }
-#let front-min = calc.min(..F.map(f => calc.min(..f.pts.map(p => seg-d(p, B, C)))))
-#let foot = F.map(f => poly-area(f.pts)).sum()
-#let short = ()
-#for a in F { for b in F { if a.tab and not b.tab and rect-d(a.pts, b.pts) < rule-seat - 0.001 { short.push(b.piece + " " + f2(rect-d(a.pts, b.pts)) + " from " + a.piece) } } }
-#for f in F { if not f.pts.all(p => range(5).all(i => { let q = Q5.at(i); let d = unit(sub(Q5.at(calc.rem(i + 1, 5)), q)); (if sarea(Q5) > 0 { 1 } else { -1 }) * cross(d, sub(p, q)) >= 0.049 })) { issues.push(f.piece + " is outside the posts' line") } }
-#for r in furn { if layout.filter(l => l.item == r.item).len() != int(r.count) { issues.push(r.item + ": " + r.count + " in furniture.csv, " + str(layout.filter(l => l.item == r.item).len()) + " placed") } }
 #let deck-edge = off-poly(Q5, open3(p-front, 0.0))        // E, A', (corner at A), (corner at B), (corner at C), ...: the deck past the three open sides
 #let roof-edge = off-poly(Q5, open3(p-front, w-roof))     // the roof: the same, and over the walls
 
@@ -214,16 +187,6 @@
     line(B, E, stroke: (paint: soft, thickness: 0.6pt, dash: "dashed")); line(C, E, stroke: (paint: soft, thickness: 0.6pt, dash: "dashed"))
     content(add(lerp(E, B, 0.62), mul(perp(unit(sub(B, E))), 0.09)), angle: dir(sub(E, B)), text(7pt, fill: soft)[diagonal B–E #f2(BE)])
     content(add(lerp(E, C, 0.62), mul(perp(unit(sub(C, E))), 0.09)), angle: dir(sub(C, E)), text(7pt, fill: soft)[diagonal C–E #f2(CE)])
-    // the owner's furniture at its real sizes, in the first layout of data/furniture_layout.csv (grey; the armrests light wood, the back cushion darker)
-    for f in F {
-      line(..f.pts, close: true, fill: if f.tab { rgb("#cfd4d6") } else { rgb("#b4b4b0") }, stroke: 0.5pt + dark)
-      if not f.tab {
-        let W = f.L / 2 - 0.06; let Dp = f.Dp / 2
-        line((f.at)(-W, -Dp), (f.at)(W, -Dp), (f.at)(W, -Dp + 0.14), (f.at)(-W, -Dp + 0.14), close: true, fill: rgb("#8e8f8d"), stroke: none)
-        for su in (-1, 1) { line((f.at)(su * W, -Dp), (f.at)(su * f.L / 2, -Dp), (f.at)(su * f.L / 2, Dp), (f.at)(su * W, Dp), close: true, fill: wood, stroke: none) }
-      }
-      content(f.c, text(5.5pt, weight: "bold", fill: if f.tab { dark } else { white })[#f.piece])
-    }
     // the two walls (nominal band outside the deck)
     line(E, A, add(A, mul(nA, wt)), Eout, close: true, fill: dark, stroke: none)
     line(E, D, add(D, mul(nD, wt)), Eout, close: true, fill: dark, stroke: none)
@@ -261,8 +224,8 @@
     content((BC - 0.06, -p-front - 0.07), anchor: "north-east", text(6.5pt)[post C · right front])
     content(add(D, (0.45, 0.42)), anchor: "west", text(6.5pt)[post D, at the\ right wall's end])
     // labels
-    content((3.55, 0.36), align(center, text(7.5pt)[*deck +#f2(deck-h)* · #text(6pt, fill: amber.darken(25%))[flat roof over it, underside +#f2(ceil-h)]]))
-    content((1.3, 0.36), box(fill: sand, inset: 1.5pt, text(7.5pt)[inside the posts *#f2(area) m²* · furniture #f2(foot) · free #f2(area - foot)]))
+    content((3.3, 1.1), align(center, text(8.5pt)[*deck +#f2(deck-h)*\ #text(6.5pt, fill: amber.darken(25%))[flat roof over it,\ underside +#f2(ceil-h) above the deck]]))
+    content((1.55, 0.3), box(fill: sand, inset: 1.5pt, text(7.5pt)[inside the posts *#f2(area) m²*]))
     content(add(lerp(E, A, 0.5), mul(nA, 1.0)), angle: dir(sub(E, A)), text(6.5pt, fill: soft)[LEFT WALL · a long stepped crack (rear-left): to inspect])
     content(add(lerp(E, D, 0.5), mul(nD, 1.0)), angle: dir(sub(D, E)), text(6.5pt, fill: soft)[RIGHT WALL])
     content(add(lerp(A, B, 0.5), mul(out(A, B), 1.0)), angle: dir(sub(B, A)), text(6.5pt, fill: panel)[left short side · dark half-height panel])
@@ -286,8 +249,6 @@
     content(add(s0, (2.2, 0.03)), anchor: "west", text(6.5pt, fill: soft)[1 m = 3.2 cm · black = measured · #text(fill: amber.darken(25%))[amber dashed = the deck / roof edge, computed: to confirm on site] · walls, posts and panels: nominal thickness])
   }),
   [
-    #set text(8.3pt)
-    #set par(leading: 0.5em)
     #text(11pt, weight: "bold", fill: green)[The pentagon E–A–B–C–D]
     #v(-2pt)
     #table(columns: (auto, auto, 1fr), stroke: none, inset: 2.6pt, fill: (_, y) => if calc.even(y) { rgb("#efece4") },
@@ -322,14 +283,6 @@
     - *Drawn (amber):* #f2(p-front) m past the three open sides (the deck then #f2(deck-open) m²) and the roof ≈ #f2(w-roof) m over the walls: #f2(ge-area) m², perimeter #f2(perim-model) m. On the open sides alone #f2(ge-area) m² would need #f2(d-open) m, which the depth does not allow.
     - #box(fill: rgb("#f6e7c8"), inset: 3pt, radius: 2pt)[*Projection ≈ #f2(proj-lo) to #f2(proj-hi) m (say 0.25) beyond the posts' line · to confirm on site.*]
     - The walls' second readings (4.30 / 4.20) equal the two diagonals (#f2(BE) / #f2(CE)): probably the diagonals read again. The walls are taken at #f2(EA) / #f2(ED).
-    #v(2pt)
-    #text(11pt, weight: "bold", fill: green)[The furniture (owner, 10 Dec 2026) · a first layout, not today's places]
-    #v(-2pt)
-    #table(columns: (auto, auto, auto, auto, auto, 1fr), stroke: none, inset: 2.3pt, fill: (_, y) => if calc.even(y) { rgb("#efece4") },
-      [*Piece*], [*n*], [*L × D × H*], [*seat*], [*arm*], [*What*],
-      ..furn.map(r => ([#raw(r.item)], [#r.count], [#r.length_m × #r.depth_m × #r.height_m], [#r.seat_height_m], [#r.arm_height_m], [#r.notes])).flatten(),
-    )
-    #text(7.5pt)[S1 S2 the sofas, C1–C4 the chairs, T1 T2 the tables (`data/furniture_layout.csv`). Footprint *#f2(foot) m²* of #f2(area) m² inside the posts: *#f2(area - foot) m² free*. Rules: a table ≥ #f2(rule-seat) from every seat → *#f2(ts-min)* #if short.len() > 0 [#text(fill: red, weight: "bold")[SHORT (#short.join("; "))]] else [✓]; the aisle between the two tables ≥ #f2(rule-walk) → #f2(tt-min) #if tt-min >= rule-walk - 0.001 [✓] else [#text(fill: red)[SHORT]]; the walkway behind the posts' line B–C ≥ #f2(rule-walk) → #f2(front-min) #if front-min >= rule-walk - 0.001 [✓] else [#text(fill: red)[SHORT]] (+ the deck's projection beyond the posts, ≈ #f2(p-front), not counted).]
     #if issues.len() == 0 { text(fill: green, weight: "bold")[✓ The CSV's vertices match the computed pentagon; A–B closes at #f2(AB) m; the pentagon is convex (540°).] } else { block(fill: rgb("#fbe3dd"), inset: 5pt, radius: 2pt)[#text(fill: red, weight: "bold")[WARNING]\ #issues.map(i => [• #i]).join(linebreak())] }
   ],
 )
@@ -410,3 +363,246 @@
     )
   ],
 )
+
+// ====================================================================================================================
+// ---------- Existing state v1 (frozen, 10 Dec 2026): the furniture inventory, the fixed site features, the electrical as found, the defects ----------
+// Record only. data/furniture.csv (the owner's set at its real sizes; the TV table and the TV: TBC) and data/site_features.csv (positions APPROXIMATE).
+#let furn = csv("../data/furniture.csv", row-type: dictionary)
+#let feat = csv("../data/site_features.csv", row-type: dictionary)
+#let frow(id) = feat.find(r => r.id == id)
+#let num(t, key) = float(t.match(regex("\\b" + key + " (-?[0-9.]+)")).captures.at(0))   // "x -1.14; y 5.00 (…)" → the number after the key
+#let tD = dir(sub(D, E))
+#let to-plan(p) = add(E, pol(len(p), tD - dir(p)))      // the vertex frame of the CSV (origin E, x along E → D, y towards the seating) → this plan
+#let leaf = rgb("#3e6b3a")
+#let leaf-fill = rgb("#cfe0c3")
+#let wire = rgb("#1e1e1e")
+#let wood = rgb("#d8b98c")
+#let crack-col = rgb("#8a2d1c")
+#let wx = 2.6                                   // the boundary walls drawn on past A and D (they continue; the trees stand against them)
+#let A2 = add(A, mul(unit(sub(A, E)), wx))
+#let D2 = add(D, mul(unit(sub(D, E)), wx))
+#let on-wall(wall, along) = if wall == "E-A" { add(E, mul(unit(sub(A, E)), along)) } else { add(E, mul(unit(sub(D, E)), along)) }
+#let tree-c(id) = { let r = frow(id); to-plan((num(r.approx_position, "x"), num(r.approx_position, "y"))) }
+#let assumption = block(fill: rgb("#fbe3dd"), inset: 5pt, radius: 2pt, width: 100%)[#text(fill: red, weight: "bold")[ASSUMPTION · the owner will confirm:] the crack CRACK1 and the cable stub WIRE-L are on wall *E–A* (the left wall); the socket SKT1 and the cable stub WIRE-R are on wall *E–D* (the right wall). All positions on the walls and on the ceiling are approximate (not measured).]
+#let sheet-title(t, sub) = { text(17pt, weight: "bold", fill: green)[Winter majlis · existing state v1 · #t]; linebreak(); text(8.5pt, fill: gray, sub); v(4pt) }
+
+// the base plan for the sheets 4–6: the deck, the two walls (continued), the posts, the panels, the roof edge, the letters
+#let plan-base() = {
+  import cetz.draw: *
+  line(..deck-edge, close: true, fill: sand.lighten(45%), stroke: none)
+  line(E, A, B, C, D, close: true, fill: sand, stroke: none)
+  line(E, A2, add(A2, mul(nA, wt)), Eout, close: true, fill: dark, stroke: none)
+  line(E, D2, add(D2, mul(nD, wt)), Eout, close: true, fill: dark, stroke: none)
+  line(B, C, stroke: (paint: dark, thickness: 0.7pt, dash: "dash-dotted"))
+  half-panel(A, B); half-panel(C, D)
+  line(..roof-edge, close: true, stroke: (paint: amber, thickness: 0.9pt, dash: "dashed"))
+  for p in (A, B, C, D) { rect(add(p, (-ps / 2, -ps / 2)), add(p, (ps / 2, ps / 2)), fill: dark, stroke: 0.5pt + dark) }
+  content(add(Eout, mul(unit(sub(Eout, G)), 0.22)), text(11pt, weight: "bold", fill: dark)[E])
+  for (n, p) in (("A", A), ("B", B), ("C", C), ("D", D)) { content(add(p, mul(unit(sub(p, G)), 0.42)), text(11pt, weight: "bold", fill: dark)[#n]) }
+  content(add(lerp(E, A, 0.5), mul(nA, 0.1)), angle: dir(sub(E, A)), text(6pt, fill: white)[wall E–A #f2(EA) · continues past A])
+  content(add(lerp(E, D, 0.5), mul(nD, 0.1)), angle: dir(sub(D, E)), text(6pt, fill: white)[wall E–D #f2(ED) · continues past D])
+  content((BC / 2, -p-front - 0.3), text(7pt, fill: soft)[the open front B–C #f2(BC) · the yard / paving ±0.00])
+  content((BC / 2, hE * 0.16), text(7pt, fill: soft)[deck +#f2(deck-h) · roof underside +#f2(ceil-h) above it])
+}
+#let tree-circle(id) = {
+  import cetz.draw: *
+  let r = frow(id); let c = tree-c(id); let dia = num(r.size, "dia")
+  circle(c, radius: dia / 2, fill: leaf-fill, stroke: 0.8pt + leaf)
+  for k in range(8) { line(c, add(c, pol(dia / 2 - 0.04, k * 45deg)), stroke: 0.4pt + leaf) }
+  circle(c, radius: 0.06, fill: rgb("#5a4030"), stroke: none)
+}
+// a wall elevation seen from inside the seating: wall "E-A" with E at the right, "E-D" with E at the left; items at (along from E, height above the paving)
+#let elev(wall, L, items: (), crack: none, blocks: false, scale: 1.0) = {
+  import cetz.draw: *
+  let X(along) = if wall == "E-A" { L - along } else { along }
+  let top = wall-h
+  rect((0, 0), (L, top), fill: rgb("#f3f0e8"), stroke: 0.6pt + dark)
+  if blocks {                                                                              // a schematic block pattern (the joints the crack follows): 0.40 × 0.20, NOT surveyed
+    for j in range(int(top / 0.2) + 1) { line((0, j * 0.2), (L, j * 0.2), stroke: 0.25pt + luma(200)) }
+    for j in range(int(top / 0.2) + 1) { for i in range(int(L / 0.4) + 2) { let x = i * 0.4 - (if calc.odd(j) { 0.2 } else { 0 }); if x > 0 and x < L { line((x, j * 0.2), (x, calc.min(top, (j + 1) * 0.2)), stroke: 0.25pt + luma(200)) } } }
+  }
+  rect((0, 0), (L, deck-h), fill: sand, stroke: 0.4pt + dark)                              // the deck against the wall
+  rect((0, top), (L, top + 0.12), fill: rgb("#4a3a2c"), stroke: none)                      // the roof beams / frame on the wall's top
+  line((0, -0.02), (L, -0.02), stroke: 0.8pt + dark)                                        // the paving
+  content((L / 2, deck-h / 2), text(6pt)[deck +#f2(deck-h)])
+  content((L / 2, top + 0.06), text(6pt, fill: white)[beams' underside +#f2(wall-h) · dark beams, yellowish panels])
+  content((L / 2, -0.15), text(6.5pt, fill: soft)[wall #wall · #f2(L) × #f2(wall-h) · seen from inside the seating])
+  content((X(0), top + 0.3), text(10pt, weight: "bold", fill: dark)[E])
+  content((X(L), top + 0.3), text(10pt, weight: "bold", fill: dark)[#if wall == "E-A" [A] else [D]])
+  for it in items {
+    let (id, along, h, kind) = it
+    let p = (X(along), h)
+    if kind == "wire" { line(p, add(p, (0.04, -0.09)), add(p, (-0.03, -0.17)), stroke: 1.2pt + wire); circle(p, radius: 0.03, fill: wire, stroke: none) }
+    if kind == "socket" { rect(add(p, (-0.043, -0.043)), add(p, (0.043, 0.043)), fill: white, stroke: 0.7pt + dark); circle(p, radius: 0.012, fill: dark, stroke: none) }
+    let side = if X(along) > L / 2 { -1 } else { 1 }
+    if kind == "wire" { line(p, (X(along), top + 0.3), stroke: 0.4pt + red) }
+    content(if kind == "wire" { (X(along), top + 0.38) } else { add(p, (side * 0.14, 0)) }, anchor: if kind == "wire" { "center" } else if side > 0 { "west" } else { "east" }, text(6.5pt, fill: red)[*#id* · #if kind == "wire" [loose cable stub] else [switched socket] · #f2(along) from E, #f2(h) high · approx.])
+  }
+  if crack != none {
+    line(..crack.map(((t, h)) => (X(t), h)), stroke: (paint: crack-col, thickness: 1.6pt))
+    let (t0, h0) = crack.first(); let (t1, h1) = crack.last()
+    content((X(t0) + (if wall == "E-A" { -0.12 } else { 0.12 }), h0 - 0.1), anchor: if wall == "E-A" { "east" } else { "west" }, text(6.5pt, fill: crack-col)[*CRACK1* starts near the top, close to E · approx.])
+    content((X(t1), h1 - 0.1), anchor: "north", text(6.5pt, fill: crack-col)[runs down to ≈ #f2(h1) above the paving · path schematic])
+  }
+}
+#let crack-path = ((0.30, 2.70), (0.55, 2.70), (0.55, 2.30), (0.85, 2.30), (0.85, 1.90), (1.15, 1.90), (1.15, 1.45), (1.45, 1.45), (1.45, 1.00), (1.75, 1.00), (1.75, 0.40))   // the same schematic path as 3d/build_model.py
+#let feat-table(ids) = table(columns: (auto, auto, 1fr, 1fr, auto, auto, 1fr), stroke: none, inset: 2.8pt, fill: (_, y) => if calc.even(y) { rgb("#efece4") },
+  [*Id*], [*Type*], [*Location*], [*Approx. position*], [*Size*], [*Status*], [*Note*],
+  ..ids.map(id => { let r = frow(id); ([*#r.id*], [#r.type], [#r.location], [#r.approx_position], [#r.size], [#r.status], [#r.note]) }).flatten(),
+)
+
+// ---------- Sheet 3 · Furniture inventory ----------
+#pagebreak()
+#sheet-title([Furniture inventory], [data/furniture.csv · the owner's set at its real sizes (10 Dec 2026) · plan-view outlines to scale, NOT placed in the majlis (the arrangement is not part of the frozen state) · the TV table and the TV: sizes TBC · metres])
+#table(columns: (auto, 1fr, auto, auto, auto, auto, auto, 1.4fr, 1fr), stroke: none, inset: 3pt, fill: (_, y) => if calc.even(y) { rgb("#efece4") },
+  [*Id*], [*Item*], [*qty*], [*L × D (m)*], [*H total*], [*seat*], [*arm*], [*Material*], [*Note*],
+  ..furn.map(r => ([*#r.id*], [#r.item], [#r.qty], [#if r.length_m == "" [— (TBC)] else [#r.length_m × #r.depth_m]], [#if r.height_total_m == "" [—] else [#r.height_total_m]], [#r.seat_h_m], [#r.arm_h_m], [#r.material], [#r.note])).flatten(),
+)
+#v(6pt)
+#text(11pt, weight: "bold", fill: green)[Plan-view outlines · 1 m = 5 cm · the front of each seat at the bottom]
+#v(2pt)
+#let outline(id, x0) = {
+  import cetz.draw: *
+  let r = furn.find(r => r.id == id)
+  if r.length_m != "" {
+    let L = float(r.length_m); let Dp = float(r.depth_m)
+    if id == "TABLE" {
+      rect((x0, 0), (x0 + L, Dp), fill: rgb("#c9b08a"), stroke: 0.6pt + dark)                                   // the bronze smoked glass top
+      rect((x0 + 0.03, 0.03), (x0 + L - 0.03, Dp - 0.03), stroke: (paint: dark, thickness: 0.4pt, dash: "dashed"))   // the metal frame under it
+    } else {
+      rect((x0, 0), (x0 + L, Dp), fill: rgb("#e6e0d2"), stroke: 0.6pt + dark)                                   // the seat pad
+      rect((x0, 0), (x0 + 0.06, Dp), fill: wood, stroke: 0.4pt + dark); rect((x0 + L - 0.06, 0), (x0 + L, Dp), fill: wood, stroke: 0.4pt + dark)   // the wooden armrest tops
+      rect((x0 + 0.06, Dp - 0.14), (x0 + L - 0.06, Dp), fill: rgb("#d4cdbd"), stroke: 0.4pt + dark)              // the back pad
+      if id == "SOFA2" { line((x0 + L / 2, 0), (x0 + L / 2, Dp - 0.14), stroke: 0.4pt + dark) }
+    }
+    dim((x0, 0), (x0 + L, 0), -0.16, [#f2(L)], size: 7pt)
+    dim((x0 + L, 0), (x0 + L, Dp), -0.16, [#f2(Dp)], size: 7pt)
+    content((x0 + L / 2, Dp + 0.2), text(8pt, weight: "bold")[#r.id · #r.item · ×#r.qty])
+  } else {
+    let L = if id == "TV" { 1.10 } else { 0.60 }; let Dp = if id == "TV" { 0.10 } else { 0.45 }
+    rect((x0, 0), (x0 + L, Dp), stroke: (paint: red, thickness: 0.6pt, dash: "dashed"))
+    content((x0 + L / 2, Dp / 2), text(7pt, fill: red)[size TBC])
+    content((x0 + L / 2, Dp + 0.2), text(8pt, weight: "bold")[#r.id · #r.item · ×#r.qty])
+    content((x0 + L / 2, -0.16), text(6.5pt, fill: red)[to be measured · box not to scale])
+  }
+}
+#cetz.canvas(length: 5cm, {
+  import cetz.draw: *
+  outline("SOFA2", 0); outline("CHAIR1", 1.6); outline("TABLE", 2.6); outline("TVTABLE", 4.3); outline("TV", 5.7)
+})
+#v(10pt)
+#grid(columns: (auto, 1fr), column-gutter: 20pt,
+  [
+    #text(11pt, weight: "bold", fill: green)[Side view · sofa and chair (the same profile) · table · 1 m = 5 cm]
+    #v(2pt)
+    #cetz.canvas(length: 5cm, {
+      import cetz.draw: *
+      let Dp = 0.67; let HS = 0.40; let HA = 0.57; let H = 0.71
+      line((-0.2, 0), (2.2, 0), stroke: 0.8pt + dark)
+      rect((0, 0), (Dp, 0.03), fill: white, stroke: 0.5pt + dark)                                     // the sled runner
+      rect((0, HS - 0.12), (Dp, HS - 0.09), fill: white, stroke: 0.5pt + dark)                         // the box frame
+      line((0.03, 0.03), (0.03, HS - 0.12), stroke: 0.8pt + dark); line((Dp - 0.03, 0.03), (Dp - 0.03, HS - 0.12), stroke: 0.8pt + dark)
+      rect((0.14, HS - 0.09), (Dp - 0.01, HS), fill: rgb("#e6e0d2"), stroke: 0.5pt + dark)              // the seat pad
+      rect((0.035, HS), (0.14, H), fill: rgb("#d4cdbd"), stroke: 0.5pt + dark)                          // the back pad
+      line((0.035, HS - 0.09), (0.035, H), stroke: 0.8pt + dark)                                       // the back frame
+      rect((0, HA - 0.03), (Dp, HA), fill: wood, stroke: 0.5pt + dark)                                  // the wooden armrest top
+      line((0.03, HS - 0.09), (0.03, HA - 0.03), stroke: 0.8pt + dark); line((Dp - 0.03, HS - 0.09), (Dp - 0.03, HA - 0.03), stroke: 0.8pt + dark)
+      dim((Dp, 0), (Dp, HS), -0.14, [seat #f2(HS)], size: 6.5pt); dim((Dp, 0), (Dp, HA), -0.3, [arm #f2(HA)], size: 6.5pt); dim((Dp, 0), (Dp, H), -0.46, [total #f2(H)], size: 6.5pt)
+      dim((0, 0), (Dp, 0), -0.12, [#f2(Dp)], size: 6.5pt)
+      content((Dp / 2, H + 0.12), text(7.5pt, weight: "bold")[SOFA2 / CHAIR1 · side])
+      let x0 = 1.45; let W = 0.50; let HT = 0.35
+      rect((x0, HT - 0.012), (x0 + W, HT), fill: rgb("#c9b08a"), stroke: 0.5pt + dark)                 // the bronze glass top
+      line((x0 + 0.03, 0), (x0 + 0.03, HT - 0.012), stroke: 0.8pt + dark); line((x0 + W - 0.03, 0), (x0 + W - 0.03, HT - 0.012), stroke: 0.8pt + dark)
+      dim((x0 + W, 0), (x0 + W, HT), -0.14, [#f2(HT)], size: 6.5pt); dim((x0, 0), (x0 + W, 0), -0.12, [#f2(W)], size: 6.5pt)
+      content((x0 + W / 2, HT + 0.14), text(7.5pt, weight: "bold")[TABLE · end view])
+    })
+  ],
+  [
+    #text(11pt, weight: "bold", fill: green)[Notes]
+    - *Recorded, not arranged:* the pieces are listed and drawn at their sizes; where they stand today is not part of the frozen state, and no arrangement is proposed here.
+    - *Sofa and chair:* white metal box frame on sled legs, wooden armrest tops, light seat pads; seat 0.40, armrest 0.57, back 0.71 above the floor.
+    - *Coffee table:* white metal frame, *bronze smoked glass* top (an earlier "grey glass" was wrong), 0.94 × 0.50 × 0.35.
+    - *TBC:* the carved gold wooden side table (turned legs) and the Panasonic flat screen: sizes to be measured on the next visit.
+    - The 3D model (`3d/build_model.py`) carries the sofa, the chair and the table as functions at these sizes, ready for the layout step; nothing is placed in it.
+  ],
+)
+
+// ---------- Sheet 4 · Fixed site features ----------
+#pagebreak()
+#sheet-title([Fixed site features · the two trees], [data/site_features.csv · TREE1 and TREE2 stay (FIXED) · drawn outside the deck on the paving · *approx. positions* (not measured) · the walls continue past A and D (drawn on #f2(wx) m) · 1 m = 2.2 cm])
+#grid(columns: (auto, 1fr), column-gutter: 14pt,
+  cetz.canvas(length: 2.2cm, {
+    import cetz.draw: *
+    plan-base()
+    tree-circle("TREE1"); tree-circle("TREE2")
+    let c1 = tree-c("TREE1"); let c2 = tree-c("TREE2")
+    content(add(c1, (0, -num(frow("TREE1").size, "dia") / 2 - 0.3)), align(center, text(7pt, fill: leaf)[*TREE1* · Norfolk pine · h ≈ #f2(num(frow("TREE1").size, "height"))\ planter ⌀ #f2(num(frow("TREE1").size, "dia")) · *approx. position*\ #text(fill: soft)[against the wall that continues E–A]]))
+    content(add(c2, (0, -num(frow("TREE2").size, "dia") / 2 - 0.3)), align(center, text(7pt, fill: leaf)[*TREE2* · Norfolk pine · h ≈ #f2(num(frow("TREE2").size, "height"))\ planter ⌀ #f2(num(frow("TREE2").size, "dia")) · *approx. position*\ #text(fill: red)[many dry brown branches · needs care]]))
+    let N = (D.at(0) + 0.5, hE + 0.3)
+    line(add(N, (0, -0.45)), N, stroke: (paint: soft, thickness: 1pt, dash: "dashed"), mark: (end: ">"))
+    content(add(N, (0, 0.13)), text(9pt, weight: "bold", fill: soft)[N ?])
+  }),
+  [
+    #text(11pt, weight: "bold", fill: green)[The trees]
+    #v(-2pt)
+    - Both trees are *fixed*: they stay, and the design must work round them (their roots and planters, their shade, the branches near the roof's edge).
+    - Their positions are *approximate*: judged from the site, not measured. To measure next: the planter's centre from the posts A and D and from the walls, the trunk's diameter, the crown's spread over the roof.
+    - TREE2 has many dry brown branches: care (watering, pruning of the dead wood) before any work near it.
+    - The vertex frame of the positions: origin E, x along the wall E → D, y square to it towards the seating (as the vertex rows of `data/measurements.csv`).
+  ],
+)
+#v(4pt)
+#feat-table(("TREE1", "TREE2"))
+
+// ---------- Sheet 5 · Electrical as found ----------
+#pagebreak()
+#sheet-title([Electrical as found], [data/site_features.csv · LIGHT1, WIRE-L, WIRE-R, SKT1 as found on 10 Dec 2026 · all positions *approximate* · the electrics of the majlis are decided in the design, later · plan 1 m = 2.0 cm · elevations 1 m = 2.3 cm])
+#assumption
+#v(4pt)
+#grid(columns: (auto, 1fr), column-gutter: 14pt,
+  cetz.canvas(length: 2.0cm, {
+    import cetz.draw: *
+    plan-base()
+    let lc = to-plan((num(frow("LIGHT1").approx_position, "x"), num(frow("LIGHT1").approx_position, "y")))
+    circle(lc, radius: 0.125, fill: white, stroke: 0.8pt + dark)
+    for k in range(3) { circle(add(lc, pol(0.16, k * 120deg + 17deg)), radius: 0.1, fill: rgb("#ead9b8"), stroke: 0.5pt + dark) }
+    content(add(lc, (0, 0.5)), align(center, text(7pt)[*LIGHT1* · pendant, 3 shades on a round plate\ near the ceiling's centre · approx.]))
+    let wl = on-wall("E-A", num(frow("WIRE-L").approx_position, "along")); let wr = on-wall("E-D", num(frow("WIRE-R").approx_position, "along")); let sk = on-wall("E-D", num(frow("SKT1").approx_position, "along"))
+    circle(wl, radius: 0.07, fill: wire, stroke: none); circle(wr, radius: 0.07, fill: wire, stroke: none)
+    rect(add(sk, (-0.07, -0.07)), add(sk, (0.07, 0.07)), fill: white, stroke: 0.8pt + dark)
+    content(add(wl, mul(nA, 0.45)), angle: dir(sub(E, A)), text(6.5pt, fill: red)[WIRE-L · cable stub at the wall's top · on E–A: ASSUMED])
+    content(add(wr, mul(nD, 0.45)), angle: dir(sub(D, E)), text(6.5pt, fill: red)[WIRE-R · cable stub at the wall's top · on E–D: ASSUMED])
+    content(add(sk, mul(nD, 0.75)), angle: dir(sub(D, E)), text(6.5pt, fill: red)[SKT1 · socket, high · on E–D: ASSUMED])
+  }),
+  [
+    #cetz.canvas(length: 2.3cm, { elev("E-A", EA, items: (("WIRE-L", num(frow("WIRE-L").approx_position, "along"), num(frow("WIRE-L").approx_position, "h"), "wire"),)) })
+    #v(8pt)
+    #cetz.canvas(length: 2.3cm, { elev("E-D", ED, items: (("WIRE-R", num(frow("WIRE-R").approx_position, "along"), num(frow("WIRE-R").approx_position, "h"), "wire"), ("SKT1", num(frow("SKT1").approx_position, "along"), num(frow("SKT1").approx_position, "h"), "socket"))) })
+  ],
+)
+#v(4pt)
+#feat-table(("LIGHT1", "WIRE-L", "WIRE-R", "SKT1", "CEILING"))
+
+// ---------- Sheet 6 · Defects ----------
+#pagebreak()
+#sheet-title([Defects · the crack in wall E–A], [data/site_features.csv · CRACK1: a stepped diagonal crack following the block joints, from near the top close to corner E down towards the floor · *inspect before chasing* · the drawn path is schematic (start, end and direction from the owner's description; the block pattern is not surveyed) · elevation 1 m = 3.4 cm])
+#assumption
+#v(4pt)
+#grid(columns: (auto, 1fr), column-gutter: 16pt,
+  cetz.canvas(length: 3.4cm, { elev("E-A", EA, crack: crack-path, blocks: true) }),
+  [
+    #cetz.canvas(length: 1.5cm, {
+      import cetz.draw: *
+      plan-base()
+      let p0 = on-wall("E-A", crack-path.first().at(0)); let p1 = on-wall("E-A", crack-path.last().at(0))
+      line(add(p0, mul(nA, 0.1)), add(p1, mul(nA, 0.1)), stroke: (paint: crack-col, thickness: 2.4pt))
+      content(add(lerp(p0, p1, 0.5), mul(nA, 0.55)), angle: dir(sub(E, A)), text(7pt, fill: crack-col)[*CRACK1* on E–A · ≈ #f2(crack-path.first().at(0)) to #f2(crack-path.last().at(0)) from E · ASSUMED wall])
+    })
+    #v(4pt)
+    #block(fill: rgb("#f6e7c8"), inset: 5pt, radius: 2pt, width: 100%)[*Inspect before chasing.* No chasing, drilling or fixing into wall E–A near the crack until it has been inspected: its width, whether it is through the wall, whether it moves (a tell-tale), and its cause (the foundation, the roof's load on the wall, the tree's roots nearby). Photos with a scale on the next visit.]
+    - *What to record next:* the crack's start and end measured from E and from the paving; its width at three points; both faces of the wall; the block size and bond (the drawn 0.40 × 0.20 pattern is schematic).
+    - The wall E–A is the one with TREE1 against its continuation past A: note whether the crack is on the tree's side.
+  ],
+)
+#v(4pt)
+#feat-table(("CRACK1",))

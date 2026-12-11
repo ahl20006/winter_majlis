@@ -1,4 +1,6 @@
-item,count,length_m,depth_m,height_m,seat_height_m,arm_height_m,notes
-sofa_2seat,2,1.20,0.67,0.71,0.40,0.57,"white metal frame, light wood armrests, grey cushions (seat + back)"
-chair_1seat,4,0.65,0.67,0.71,0.40,0.57,same set as the sofa
-coffee_table,2,0.94,0.50,0.35,,,"white metal frame, grey glass top"
+id,item,qty,length_m,depth_m,height_total_m,seat_h_m,arm_h_m,material,note
+SOFA2,2-seat sofa,2,1.20,0.67,0.71,0.40,0.57,"white metal box frame (sled legs), wooden armrest tops, light seat pads",height_total = the floor to the top of the back pad
+CHAIR1,1-seat chair,4,0.65,0.67,0.71,0.40,0.57,"white metal box frame (sled legs), wooden armrest tops, light seat pads",same set as the sofa
+TABLE,coffee table,2,0.94,0.50,0.35,,,"white metal frame, bronze smoked glass top",
+TVTABLE,carved gold wooden side table with turned legs,1,,,,,,"carved wood, gold finish, turned legs",TBC: size to be measured
+TV,Panasonic flat screen,1,,,,,,,TBC: size to be measured
