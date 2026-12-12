@@ -1,3 +1,5 @@
 # Blender working files (rebuilt by blender/build_scene.py)
 *.blend
 *.blend1
+__pycache__/
+*.pyc
