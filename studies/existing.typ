@@ -200,7 +200,7 @@
     line(E, F, stroke: (paint: green, thickness: 0.8pt, dash: "dotted"))
     line(F, (E.at(0), -p-front), stroke: (paint: amber.darken(20%), thickness: 0.8pt, dash: "dotted"))
     line(add(F, (0.1, 0)), add(F, (0.1, 0.1)), add(F, (0, 0.1)), stroke: 0.4pt + green)
-    content((E.at(0), -p-front - 0.07), anchor: "north", text(6.5pt, fill: amber.darken(30%))[#f2(depth) from E ends here: *#f2(p-front)* beyond B–C · to confirm on site])
+    content((E.at(0), -p-front - 0.07), anchor: "north", text(6.5pt, fill: amber.darken(30%))[#f2(depth) from E ends here: *#f2(p-front)* beyond B–C · owner 11 Dec 2026])
     content((E.at(0) + 0.1, hE * 0.33), angle: 90deg, text(7pt, fill: green)[E → the posts' line: *#f2(hE)* · to the edge #f2(depth) measured])
     // the angles at E
     let tA = dir(sub(A, E)); let tD = dir(sub(D, E))
@@ -246,7 +246,7 @@
     let s0 = (A.at(0) - 0.45, -1.78)
     for i in range(4) { rect(add(s0, (i * 0.5, 0)), add(s0, (i * 0.5 + 0.5, 0.06)), fill: if calc.even(i) { dark } else { white }, stroke: 0.4pt + dark) }
     content(add(s0, (0, -0.1)), text(6.5pt)[0]); content(add(s0, (1, -0.1)), text(6.5pt)[1]); content(add(s0, (2, -0.1)), text(6.5pt)[2 m])
-    content(add(s0, (2.2, 0.03)), anchor: "west", text(6.5pt, fill: soft)[1 m = 3.2 cm · black = measured · #text(fill: amber.darken(25%))[amber dashed = the deck / roof edge, computed: to confirm on site] · walls, posts and panels: nominal thickness])
+    content(add(s0, (2.2, 0.03)), anchor: "west", text(6.5pt, fill: soft)[1 m = 3.2 cm · black = measured · #text(fill: amber.darken(25%))[amber dashed = the deck / roof edge from the measured depth 3.66 (owner, 11 Dec 2026)] · walls, posts and panels: nominal thickness])
   }),
   [
     #text(11pt, weight: "bold", fill: green)[The pentagon E–A–B–C–D]
@@ -281,7 +281,7 @@
     - *An even projection on all five sides:* *#f2(d-all) m* gives #f2(ge-area) m² (perimeter #f2(perim-all) m, #sgn(perim-all - ge-perim) against Google Earth); #f2(d-own) m gives #f2(own-area) m².
     - *The depth:* #f2(depth) m measured to the rear corner against #f2(hE) m from the posts' line B–C: the edge is *#f2(p-front) m* in front of the posts.
     - *Drawn (amber):* #f2(p-front) m past the three open sides (the deck then #f2(deck-open) m²) and the roof ≈ #f2(w-roof) m over the walls: #f2(ge-area) m², perimeter #f2(perim-model) m. On the open sides alone #f2(ge-area) m² would need #f2(d-open) m, which the depth does not allow.
-    - #box(fill: rgb("#f6e7c8"), inset: 3pt, radius: 2pt)[*Projection ≈ #f2(proj-lo) to #f2(proj-hi) m (say 0.25) beyond the posts' line · to confirm on site.*]
+    - #box(fill: rgb("#f6e7c8"), inset: 3pt, radius: 2pt)[*Projection = #f2(p-front) m beyond the posts' line: the depth 3.66 measured by the owner on 11 Dec 2026 (the first reading was 3.72); the computed range was #f2(proj-lo) to #f2(proj-hi).*]
     - The walls' second readings (4.30 / 4.20) equal the two diagonals (#f2(BE) / #f2(CE)): probably the diagonals read again. The walls are taken at #f2(EA) / #f2(ED).
     #if issues.len() == 0 { text(fill: green, weight: "bold")[✓ The CSV's vertices match the computed pentagon; A–B closes at #f2(AB) m; the pentagon is convex (540°).] } else { block(fill: rgb("#fbe3dd"), inset: 5pt, radius: 2pt)[#text(fill: red, weight: "bold")[WARNING]\ #issues.map(i => [• #i]).join(linebreak())] }
   ],
@@ -322,7 +322,7 @@
       line((-0.85, deck-h), (-0.85, top), stroke: 0.5pt + dark, mark: (start: "|", end: "|")); content((-0.95, deck-h + ceil-h / 2), anchor: "east", text(7pt)[#f2(ceil-h) deck → the roof beams' underside])
       line((d + 0.6, 0), (d + 0.6, wall-h), stroke: 0.5pt + dark, mark: (start: "|", end: "|")); content((d + 0.7, wall-h / 2), anchor: "west", text(7pt)[#f2(wall-h) the walls, paving → roof])
       line((-p, deck-h + 0.4), (0, deck-h + 0.4), stroke: 0.5pt + amber.darken(25%), mark: (start: "|", end: "|"))
-      content((0.08, deck-h + 0.4), anchor: "west", text(6.5pt, fill: amber.darken(30%))[≈ #f2(p) beyond the posts' line · to confirm on site])
+      content((0.08, deck-h + 0.4), anchor: "west", text(6.5pt, fill: amber.darken(30%))[#f2(p) beyond the posts' line · owner 11 Dec 2026])
       content((d / 2, deck-h / 2), text(6.5pt)[deck])
       content((d / 2, top + 0.14), text(6.5pt, fill: amber.darken(25%))[flat roof: dark beams, translucent amber panels (depth, build-up and edge not measured)])
       content((-1.3, -0.14), text(6.5pt, fill: soft)[paving ±0.00]); content((d / 2, -0.14), text(6.5pt, fill: soft)[the posts' line B–C → E: #f2(hE) computed · the edge → E: #f2(depth) measured])
@@ -352,7 +352,7 @@
       [*Item*], [*State*],
       [#text(fill: green)[*A–B, the left short side*]], [#text(fill: green)[closed: #f2(AB), the same as C–D (owner, 8 Dec 2026)]],
       [*The wall angle at E*], [#f1(wall-angle.deg())° from the measurements; Google Earth ≈ #ga°: a direct check (items 2 and 3)],
-      [#text(fill: amber.darken(30%))[*The deck / roof projection*]], [open: ≈ #f2(proj-lo) to #f2(proj-hi) m beyond the posts' line, computed: to confirm on site (item 1)],
+      [#text(fill: amber.darken(30%))[*The deck / roof projection*]], [open: #f2(p-front) m beyond the posts' line from the depth 3.66 (owner, 11 Dec 2026); over the walls ≈ #f2(w-roof) computed, to confirm (item 1)],
       [The crack in the rear-left wall], [open: inspect before any work (item 8)],
       [The compass and the wind], [open: north on the plan is "to confirm"],
       [The electrics], [open: decided in the design; the supply point to note],

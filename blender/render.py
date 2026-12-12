@@ -3,7 +3,8 @@
 Run headless from the repo root (after build_scene.py):   blender -b blender/majlis.blend -P blender/render.py
 If no .blend is loaded (run as  blender -b -P blender/render.py)  the scene is built first by build_scene.py.
 Cycles, GPU when one is found (OptiX / CUDA / HIP / oneAPI / Metal) else CPU, 128 samples, denoised, 1600 × 1200, AgX view, PNG.
-Output: renders/existing/CAM1.png … CAM4.png. The render time per camera is printed.
+Output: renders/existing_v2/CAM1.png … CAM4.png (v2; the v1 pictures stay in renders/existing/). The render time per camera is printed.
+Exposure -2.4 EV: the walls read warm beige, not white.
 Options:  -- --samples N  --size W H  --cams CAM1,CAM3  --out DIR  --exposure EV
 """
 import bpy
@@ -14,7 +15,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-opt = {"samples": 128, "size": (1600, 1200), "cams": None, "out": os.path.join(ROOT, "renders", "existing"), "exposure": -2.0}
+opt = {"samples": 128, "size": (1600, 1200), "cams": None, "out": os.path.join(ROOT, "renders", "existing_v2"), "exposure": -2.4}
 i = 0
 while i < len(argv):
     a = argv[i]

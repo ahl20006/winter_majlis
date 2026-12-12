@@ -29,8 +29,7 @@ DECK_H, CEIL_H, WALL_H = m("platform_height"), m("ceiling_height_platform"), m("
 # ---------- ASSUMED (not measured: to confirm on site) ----------
 ASSUMED = [
     ("panel_height", 0.90, "m", "the two dark half-height panels (A-B and C-D): their height above the deck"),
-    ("deck_projection", 0.25, "m", "the deck beyond the posts' line on the three open sides (computed from the depth 3.72 and Google Earth; to confirm on site)"),
-    ("roof_overhang", 0.20, "m", "the roof beyond the posts' line on the three open sides, and over the two walls (to their outer face)"),
+    ("roof_overhang_walls", 0.20, "m", "the roof over the two walls (to their outer face)"),
     ("wall_thickness", 0.20, "m", "the two boundary walls (nominal), drawn on the outside of E-A and E-D"),
     ("wall_extension", 2.60, "m", "the boundary walls drawn on past A and D (they continue; the two trees stand against them)"),
     ("post_size", 0.10, "m", "the four steel posts (square)"),
@@ -38,7 +37,7 @@ ASSUMED = [
     ("roof_frame", 0.12, "m", "the roof's steel frame and beams: depth 0.12, beams 0.05 wide every 0.60, square to the front (schematic: direction, spacing and sizes not measured)"),
 ]
 A_ = {k: v for k, v, _, _ in ASSUMED}
-PANEL_H, DECK_P, ROOF_O, WALL_T, WALL_X, POST, PANEL_T, ROOF_D = (A_[k] for k in ("panel_height", "deck_projection", "roof_overhang", "wall_thickness", "wall_extension", "post_size", "panel_thickness", "roof_frame"))
+PANEL_H, ROOF_W, WALL_T, WALL_X, POST, PANEL_T, ROOF_D = (A_[k] for k in ("panel_height", "roof_overhang_walls", "wall_thickness", "wall_extension", "post_size", "panel_thickness", "roof_frame"))
 BEAM_W, BEAM_S, FRAME_W, SHEET_T = 0.05, 0.60, 0.06, 0.016
 
 # ---------- helpers (plan vectors: (x, z)) ----------
@@ -76,6 +75,27 @@ def inside(p, ps, margin=0.0):
     return all(s * cross(unit(sub(ps[(i + 1) % len(ps)], ps[i])), sub(p, ps[i])) >= margin for i in range(len(ps)))
 
 
+def seg_d(p, a, b):
+    """the distance from the point p to the segment a-b"""
+    d = sub(b, a)
+    t = max(0.0, min(1.0, dot(sub(p, a), d) / dot(d, d)))
+    return norm(sub(p, add(a, mul(d, t))))
+
+
+def rect_d(P, Q):
+    """the clear distance between two convex polygons (0 when they overlap)"""
+    if any(inside(p, Q) for p in P) or any(inside(q, P) for q in Q):
+        return 0.0
+    for i in range(len(P)):
+        for j in range(len(Q)):
+            a, b, c, d = P[i], P[(i + 1) % len(P)], Q[j], Q[(j + 1) % len(Q)]
+            s1, s2 = cross(sub(b, a), sub(c, a)), cross(sub(b, a), sub(d, a))
+            s3, s4 = cross(sub(d, c), sub(a, c)), cross(sub(d, c), sub(b, c))
+            if s1 * s2 < 0 and s3 * s4 < 0:
+                return 0.0
+    return min(min(seg_d(p, Q[j], Q[(j + 1) % len(Q)]) for p in P for j in range(len(Q))), min(seg_d(q, P[i], P[(i + 1) % len(P)]) for q in Q for i in range(len(P))))
+
+
 def member(a, b, w):
     """the plan rectangle of a bar of width w from a to b"""
     n = mul((-(b[1] - a[1]), b[0] - a[0]), w / 2 / norm(sub(b, a)))
@@ -92,6 +112,7 @@ def square(c, u, s):
 aDEC, aCEB, aBEA = ang(ED, CE, CD), ang(CE, BE, BC), ang(BE, EA, AB)
 wall_angle = aDEC + aCEB + aBEA
 hE = CE * BE * math.sin(aCEB) / BC                       # E to the posts' line B-C, square
+DECK_P = ROOF_O = round(m("platform_depth") - hE, 3)     # the deck and the roof beyond the posts' line on the three open sides: MEASURED depth E -> the deck's front edge (3.66, owner 11 Dec 2026) less hE
 E = (0.0, 0.0)
 B = (-math.sqrt(BE * BE - hE * hE), hE)
 C = (B[0] + BC, hE)
@@ -128,6 +149,12 @@ prism("paving", "paving", "paving", [Eout, WL, (WL[0] - 1.0, zf), (WR[0] + 1.0, 
 # the deck: to the walls' inner faces, DECK_P beyond the posts' line on the three open sides
 deck = off_poly(P5, [0, DECK_P, DECK_P, DECK_P, 0])
 prism("deck", "deck", "deck", deck, 0.0, DECK_H)
+COPING_W, BORDER_W = 0.20, 0.20                           # the coping (light wood-look porcelain) and the straight border band of planks inside it; the field planks run diagonally
+deck_c = off_poly(P5, [0, DECK_P - COPING_W, DECK_P - COPING_W, DECK_P - COPING_W, 0])
+deck_b = off_poly(P5, [0, DECK_P - COPING_W - BORDER_W, DECK_P - COPING_W - BORDER_W, DECK_P - COPING_W - BORDER_W, 0])
+for i, en in ((1, "AB"), (2, "BC"), (3, "CD")):
+    prism("coping_" + en, "deck", "coping", [deck[i], deck[i + 1], deck_c[i + 1], deck_c[i]], DECK_H, DECK_H + 0.012)
+    prism("border_" + en, "deck", "deck_border", [deck_c[i], deck_c[i + 1], deck_b[i + 1], deck_b[i]], DECK_H, DECK_H + 0.004)
 # the two boundary walls, on the outside of E-A and E-D, WALL_X past A and D
 prism("wall_left", "walls", "walls", [E, endA, WL, Eout], 0.0, WALL_H)
 prism("wall_right", "walls", "walls", [E, endD, WR, Eout], 0.0, WALL_H)
@@ -137,11 +164,15 @@ pA, pD = sub(A, mul(nA, POST / 2)), sub(D, mul(nD, POST / 2))
 for n, c, u in (("A", pA, uA), ("B", B, (1.0, 0.0)), ("C", C, (1.0, 0.0)), ("D", pD, uD)):
     prism("post_" + n, "posts", "steel", square(c, u, POST), DECK_H, top)
 # the two dark half-height panels, between the posts of each short side (height ASSUMED)
-prism("panel_AB", "panels", "panel", member(pA, B, PANEL_T), DECK_H, DECK_H + PANEL_H)
-prism("panel_CD", "panels", "panel", member(C, pD, PANEL_T), DECK_H, DECK_H + PANEL_H)
+OPEN_H = 0.90                                              # ASSUMED: the open frame section above the sheet, to a top rail (height from the photos)
+for pn, (p, q) in (("AB", (pA, B)), ("CD", (C, pD))):
+    prism("panel_%s_sheet" % pn, "panels", "panel", member(p, q, PANEL_T), DECK_H + 0.04, DECK_H + PANEL_H - 0.04)        # the flat steel sheet
+    prism("panel_%s_rail0" % pn, "panels", "steel", member(p, q, PANEL_T + 0.015), DECK_H, DECK_H + 0.04)                  # the frame: bottom rail
+    prism("panel_%s_rail1" % pn, "panels", "steel", member(p, q, PANEL_T + 0.015), DECK_H + PANEL_H - 0.04, DECK_H + PANEL_H)   # the frame: rail at the sheet's top
+    prism("panel_%s_rail2" % pn, "panels", "steel", member(p, q, PANEL_T + 0.015), DECK_H + PANEL_H + OPEN_H - 0.04, DECK_H + PANEL_H + OPEN_H)   # the open frame's top rail
 # the flat roof: a dark steel frame on the outline, bars on the posts' lines, beams square to the front, translucent amber sheets on top
-roof = off_poly(P5, [ROOF_O] * 5)
-roof_in = off_poly(P5, [ROOF_O - FRAME_W] * 5)
+roof = off_poly(P5, [ROOF_W, ROOF_O, ROOF_O, ROOF_O, ROOF_W])
+roof_in = off_poly(P5, [ROOF_W - FRAME_W, ROOF_O - FRAME_W, ROOF_O - FRAME_W, ROOF_O - FRAME_W, ROOF_W - FRAME_W])
 for i in range(5):
     j = (i + 1) % 5
     prism("roof_frame_%d" % i, "roof", "steel", [roof[i], roof[j], roof_in[j], roof_in[i]], top, top + ROOF_D)
@@ -185,29 +216,27 @@ def furniture(name, centre, facing_deg, boxes):
     f, r = (math.sin(t), math.cos(t)), (math.cos(t), -math.sin(t))
     for i, (mat, u0, u1, w0, w1, y0, y1) in enumerate(boxes):
         poly = [add(centre, add(mul(r, u), mul(f, w))) for u, w in ((u0, w0), (u1, w0), (u1, w1), (u0, w1))]
-        assert all(inside(p, P5, 0.05) for p in poly), (name, "outside the posts' line")
+        assert all(inside(p, P5, -0.01) for p in poly), (name, "outside the posts' line")   # touching a wall (or clipping it by a few mm, the corner chair) is allowed
         prism("%s_%d" % (name, i), "furniture", mat, poly, DECK_H + y0, DECK_H + y1)
 
 
 def seat(fid):
-    """SOFA2 / CHAIR1: white metal box frame on sled legs, wooden armrest tops at arm_h, light seat pad to seat_h, back pad to height_total"""
+    """SOFA2 / CHAIR1 as the real pieces: white square-tube frame; closed rectangular SLED side frames with a wood-look armrest top at arm_h;
+    an OPEN back of two horizontal bars (the sofa: plus a middle vertical bar); a thin beige textilene SLING stretched inside the seat frame at seat_h"""
     L, Dp, H, HS, HA = (fv(fid, k) for k in ("length_m", "depth_m", "height_total_m", "seat_h_m", "arm_h_m"))
-    seats = 2 if fid == "SOFA2" else 1
-    W, D2, t, arm, pad = L / 2, Dp / 2, 0.035, 0.06, 0.09
-    hf = HS - pad                                                                            # the seat frame's top
-    b = [("metal", -W, W, -D2, D2, hf - 0.03, hf)]                                           # the seat frame (box)
-    b += [("metal", su * W - (t if su > 0 else 0), su * W + (t if su < 0 else 0), -D2, D2, 0.0, 0.03) for su in (-1, 1)]   # the sled legs: two runners on the floor
-    b += [("metal", su * W - (t if su > 0 else 0), su * W + (t if su < 0 else 0), sw * D2 - (t if sw > 0 else 0), sw * D2 + (t if sw < 0 else 0), 0.03, hf - 0.03) for su in (-1, 1) for sw in (-1, 1)]   # 4 uprights
-    for su in (-1, 1):                                                                       # the two arms: metal uprights, a wooden top
-        u0, u1 = (W - arm, W) if su > 0 else (-W, -W + arm)
-        b += [("metal", u0 + (arm - t) / 2, u1 - (arm - t) / 2, sw * D2 - (t if sw > 0 else 0), sw * D2 + (t if sw < 0 else 0), hf, HA - 0.03) for sw in (-1, 1)]
-        b += [("wood", u0, u1, -D2, D2, HA - 0.03, HA)]
-    b += [("metal", -W + arm, W - arm, -D2, -D2 + t, hf, H)]                                  # the back frame
-    inner, gap = L - 2 * arm, 0.02
-    cw = (inner - gap * (seats - 1)) / seats
-    for i in range(seats):
-        u0 = -inner / 2 + i * (cw + gap)
-        b += [("pad", u0, u0 + cw, -D2 + 0.14, D2 - 0.01, hf, HS), ("pad", u0, u0 + cw, -D2 + t, -D2 + 0.14, HS, H)]   # seat pad to HS; back pad to H
+    W, D2, t, arm = L / 2, Dp / 2, 0.025, 0.06
+    b = []
+    for su in (-1, 1):                                                                       # the two sled side frames: runner, front and back uprights, the armrest top closes them
+        u0, u1 = (W - t, W) if su > 0 else (-W, -W + t)
+        b += [("metal", u0, u1, -D2, D2, 0.0, t)]                                             # the runner on the floor
+        b += [("metal", u0, u1, D2 - t, D2, t, HA - 0.03), ("metal", u0, u1, -D2, -D2 + t, t, H)]   # the front upright (to the arm) and the back upright (to the back's top)
+        b += [("metal", u0, u1, -D2, D2, HS - t, HS)]                                          # the side rail at seat height
+        b += [("wood", (W - arm) if su > 0 else -W, W if su > 0 else (-W + arm), -D2, D2, HA - 0.03, HA)]   # the wood-look armrest top
+    b += [("metal", -W + t, W - t, D2 - t, D2, HS - t, HS), ("metal", -W + t, W - t, -D2, -D2 + t, HS - t, HS)]   # the seat frame: front and back rails
+    b += [("sling", -W + t, W - t, -D2 + t, D2 - t, HS - 0.014, HS - 0.004)]                 # the sling
+    b += [("metal", -W + t, W - t, -D2, -D2 + t, H - t, H), ("metal", -W + t, W - t, -D2, -D2 + t, HS + 0.14, HS + 0.14 + t)]   # the open back: two horizontal bars
+    if fid == "SOFA2":
+        b += [("metal", -t / 2, t / 2, -D2, -D2 + t, HS, H - t)]                              # the sofa's middle vertical bar
     return b
 
 
@@ -250,9 +279,17 @@ def place(fid, name, x, y, facing_deg):
 
 
 # the layout: data/layout_1.csv (id, item, x, y, facing_deg, note) places the pieces when it exists; without it the model carries no furniture (existing-v1)
-LAYOUT = list(csv.DictReader(open(HERE.parent / "data" / "layout_1.csv", encoding="utf-8"))) if (HERE.parent / "data" / "layout_1.csv").exists() else []
+LAYOUT_FILE = next((f for f in ("layout_2.csv", "layout_1.csv") if (HERE.parent / "data" / f).exists()), None)   # layout-2 = the owner's arrangement (11 Dec 2026)
+LAYOUT = list(csv.DictReader(open(HERE.parent / "data" / LAYOUT_FILE, encoding="utf-8"))) if LAYOUT_FILE else []
+FOOT = {}
 for r in LAYOUT:
     place(r["item"], r["id"], float(r["x"]), float(r["y"]), float(r["facing_deg"]))
+    fid = r["item"]
+    L, Dp = {"TVTABLE": (0.60, 0.45), "TV": (1.10, 0.05)}.get(fid, (fv(fid, "length_m"), fv(fid, "depth_m")) if fid in FURN and FURN[fid]["length_m"] else (0.5, 0.5))
+    a = math.radians(float(r["facing_deg"])) + TH
+    f, rr = (math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a))
+    c = to_model((float(r["x"]), float(r["y"])))
+    FOOT[r["id"]] = [add(c, add(mul(rr, u), mul(f, w))) for u, w in ((-L / 2, -Dp / 2), (L / 2, -Dp / 2), (L / 2, Dp / 2), (-L / 2, Dp / 2))]
 
 # ---------- the fixed site features as found (data/site_features.csv): the two trees, the electrical, the crack. Positions APPROXIMATE. ----------
 FEAT = {r["id"]: r for r in csv.DictReader(open(HERE.parent / "data" / "site_features.csv", encoding="utf-8"))}
@@ -270,6 +307,9 @@ def kv(text):
 
 def ngon(c, r, n=12):
     return [add(c, (r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))) for i in range(n)]
+
+
+prism("BIN1", "features", "bin", ngon(to_model((3.72, 0.30)), 0.15, 16), DECK_H, DECK_H + 0.60)   # a small grey cylindrical bin in the corner by the C-D panel (existing; position approx)
 
 
 def mesh(name, group, mat, verts, faces):
@@ -376,20 +416,26 @@ u, n_in = WALLS["E-D"]
 sk = on_wall("E-D", q["along"], 0.0)
 prism("SKT1", "electrical", "socket", [add(add(sk, mul(u, du)), mul(n_in, dn)) for du, dn in ((-0.043, 0), (0.043, 0), (0.043, 0.03), (-0.043, 0.03))], q["h"] - 0.043, q["h"] + 0.043)
 # the crack CRACK1 on wall E-A: a stepped path down the block joints (SCHEMATIC: start, end and direction from the owner's description; the steps are invented)
-CRACK_PATH = [(0.30, 2.70), (0.55, 2.70), (0.55, 2.30), (0.85, 2.30), (0.85, 1.90), (1.15, 1.90), (1.15, 1.45), (1.45, 1.45), (1.45, 1.00), (1.75, 1.00), (1.75, 0.40)]
+import random as _rnd
+_r = _rnd.Random(31)
+CRACK_PATH, _t, _h = [(0.30, 2.70)], 0.30, 2.70              # a hairline: short irregular horizontal and vertical runs down the joints, from near the top close to E
+while _h > 0.42:
+    _t += _r.uniform(0.08, 0.22); CRACK_PATH.append((_t, _h + _r.uniform(-0.01, 0.01)))
+    _h -= _r.uniform(0.12, 0.30); CRACK_PATH.append((_t + _r.uniform(-0.008, 0.008), max(0.40, _h)))
+CRACK_W = 0.003
 u, n_in = WALLS["E-A"]
 for i, ((t0, h0), (t1, h1)) in enumerate(zip(CRACK_PATH, CRACK_PATH[1:])):
-    if abs(h1 - h0) < 1e-9:                               # a horizontal run along a bed joint
+    if abs(h1 - h0) < 0.011:                              # a horizontal run along a bed joint
         lo, hi = min(t0, t1), max(t0, t1)
-        prism("CRACK1_%d" % i, "defects", "crack", [add(mul(u, tt), mul(n_in, dn)) for tt, dn in ((lo, 0.0), (hi, 0.0), (hi, 0.012), (lo, 0.012))], h0 - 0.01, h0 + 0.01)
+        prism("CRACK1_%d" % i, "defects", "crack", [add(mul(u, tt), mul(n_in, dn)) for tt, dn in ((lo, 0.0), (hi, 0.0), (hi, 0.004), (lo, 0.004))], h0 - CRACK_W / 2, h0 + CRACK_W / 2)
     else:                                                 # a vertical run down a perpend
-        prism("CRACK1_%d" % i, "defects", "crack", [add(mul(u, tt), mul(n_in, dn)) for tt, dn in ((t0 - 0.01, 0.0), (t0 + 0.01, 0.0), (t0 + 0.01, 0.012), (t0 - 0.01, 0.012))], min(h0, h1), max(h0, h1))
+        prism("CRACK1_%d" % i, "defects", "crack", [add(mul(u, tt), mul(n_in, dn)) for tt, dn in ((t0 - CRACK_W / 2, 0.0), (t0 + CRACK_W / 2, 0.0), (t0 + CRACK_W / 2, 0.004), (t0 - CRACK_W / 2, 0.004))], min(h0, h1), max(h0, h1))
 cx = (B[0] + C[0]) / 2
 
 r3 = lambda p: [round(p[0], 3), round(p[1], 3)]
 data = {
     "title": "Winter majlis · the existing corner seating",
-    "state": "EXISTING state (owner's measurements 5 and 8 Dec 2026; furniture sizes, trees, electrical and crack 10 Dec 2026)" + (" · the furniture in layout-1 (data/layout_1.csv)" if LAYOUT else " · the furniture recorded, not placed") + " · no design yet",
+    "state": "EXISTING state (owner's measurements 5, 8 and 11 Dec 2026; furniture sizes, trees, electrical and crack 10 Dec 2026)" + ((" · the furniture in " + LAYOUT_FILE.replace("_", "-").replace(".csv", "") + " (the owner's arrangement)") if LAYOUT else " · the furniture recorded, not placed") + " · no design yet",
     "frame": "metres · origin E (the rear corner) on the paving · X along the open front B to C · Z from E towards the front · Y up",
     "measured": {"E-A (left wall)": EA, "E-D (right wall)": ED, "A-B": AB, "B-C (open front)": BC, "C-D": CD, "E-B (diagonal)": BE, "E-C (diagonal)": CE,
                  "deck height": DECK_H, "deck to the roof beams' underside": CEIL_H, "walls' height from the paving": WALL_H},
@@ -402,18 +448,18 @@ data = {
                   {"key": "colours", "value": None, "unit": "", "note": "all colours approximate (no photo in photos/ yet); north not known: the light is not the sun"}],
     "heights": {"deck": DECK_H, "panel_top": round(DECK_H + PANEL_H, 3), "roof_underside": round(top, 3)},
     "materials": {
-        "paving": {"color": "#93938f"}, "deck": {"color": "#8a5a3c"}, "walls": {"color": "#efece4"},
-        "steel": {"color": "#2c2d2f"}, "panel": {"color": "#3b2f27"},
+        "paving": {"color": "#7d746a"}, "deck": {"color": "#8a5a3c"}, "deck_border": {"color": "#7d5236"}, "coping": {"color": "#d9c3a0"}, "bin": {"color": "#6e6e6c"}, "walls": {"color": "#efece4"},
+        "steel": {"color": "#2c2d2f"}, "panel": {"color": "#5a3a28"}, "panel_old": {"color": "#3b2f27"},
         "amber": {"color": "#e0a030", "opacity": 0.55},
-        "metal": {"color": "#f5f5f2"}, "wood": {"color": "#d8b98c"}, "pad": {"color": "#e6e0d2"}, "glass": {"color": "#6b4a2a", "opacity": 0.55},
-        "black": {"color": "#141414"}, "screen": {"color": "#0a0a0c"}, "gold": {"color": "#c9a227"}, "bark": {"color": "#7d6e60"}, "needle": {"color": "#2f5a2c"}, "dry": {"color": "#b56a2a"}, "paver": {"color": "#9b9a95"}, "soil": {"color": "#5a4632"}, "groundcover": {"color": "#3b6d36"}, "shade": {"color": "#ead9b8"}, "wire": {"color": "#1e1e1e"}, "socket": {"color": "#f6f6f2"}, "crack": {"color": "#3a2b22"},
+        "metal": {"color": "#f5f5f2"}, "wood": {"color": "#d8b98c"}, "sling": {"color": "#d9cdb4"}, "glass": {"color": "#6b4a2a", "opacity": 0.55},
+        "black": {"color": "#141414"}, "screen": {"color": "#0a0a0c"}, "gold": {"color": "#c9a227"}, "bark": {"color": "#7d6e60"}, "needle": {"color": "#2f5a2c"}, "dry": {"color": "#b56a2a"}, "paver": {"color": "#9b9a95"}, "soil": {"color": "#5a4632"}, "groundcover": {"color": "#3b6d36"}, "shade": {"color": "#ead9b8"}, "wire": {"color": "#1e1e1e"}, "socket": {"color": "#f6f6f2"}, "crack": {"color": "#5a4a3c"},
     },
     "finishes": {
         "deck": [{"id": "brown", "label": "current brown", "color": "#8a5a3c"}, {"id": "sandy-grey", "label": "sandy grey", "color": "#b9b1a0"}, {"id": "beige", "label": "light beige", "color": "#e3d5bb"}],
         "walls": [{"id": "off-white", "label": "off-white", "color": "#efece4"}, {"id": "beige", "label": "beige", "color": "#dccdb0"}, {"id": "warm-grey", "label": "warm grey", "color": "#b8b0a6"}],
     },
     "labels": [{"text": n, "at": [p[0], DECK_H + 0.05, p[1]]} for n, p in zip("EABCD", P5)]
-              + [{"text": "half-height panel · %.2f above the deck · ASSUMED" % PANEL_H, "at": [(p[0] + q[0]) / 2, DECK_H + PANEL_H + 0.12, (p[1] + q[1]) / 2], "cls": "assumed"} for p, q in ((A, B), (C, D))]
+              + [{"text": "flat steel sheet panel · %.2f above the deck · open frame above (ASSUMED height)" % PANEL_H, "at": [(p[0] + q[0]) / 2, DECK_H + PANEL_H + 0.12, (p[1] + q[1]) / 2], "cls": "assumed"} for p, q in ((A, B), (C, D))]
               + [{"text": "%s · Norfolk pine · approx. position" % fid, "at": [c[0], h + 0.3, c[1]]} for fid, (c, h) in TREES.items()]
               + [{"text": "LIGHT1 · pendant · approx.", "at": [LC[0], top - 0.9, LC[1]]},
                  {"text": "SKT1 · socket · on E-D: ASSUMED", "at": [sk[0], q["h"] + 0.15, sk[1]], "cls": "assumed"},
@@ -437,5 +483,15 @@ def lines(v):                                             # one list item per li
 body = "{\n" + ",\n".join(" %s: %s" % (json.dumps(k), lines(v)) for k, v in data.items()) + "\n}"
 (HERE / "majlis_existing.js").write_text(head + "window.WINTER_MAJLIS = " + body + ";\n", encoding="utf-8", newline="\n")
 print("wall angle %.1f deg | inside the posts %.2f m2 | deck %.2f m2 | roof %.2f m2 | %d prisms | %d roof beams" % (math.degrees(wall_angle), area_posts, abs(sarea(deck)), abs(sarea(roof)), len(parts), nb))
-print("furniture: %d kinds in data/furniture.csv, %d pieces placed from data/layout_1.csv | features: %s" % (len(FURN), len(LAYOUT), ", ".join(FEAT)))
+print("furniture: %d kinds in data/furniture.csv, %d pieces placed from data/%s | features: %s" % (len(FURN), len(LAYOUT), LAYOUT_FILE, ", ".join(FEAT)))
+GAPS = {}
+for (k1, P), (k2, Q) in ((a_, b_) for a_ in FOOT.items() for b_ in FOOT.items() if a_[0] < b_[0]):
+    if {k1, k2} == {"TT1", "TV1"}:
+        continue
+    GAPS[k1 + "-" + k2] = rect_d(P, Q)
+for k, P in FOOT.items():                                 # the clear distance to the walls' inner faces and to the posts' line B-C
+    GAPS[k + "-wall E-A"] = min(seg_d(q, E, A) for q in P)
+    GAPS[k + "-wall E-D"] = min(seg_d(q, E, D) for q in P)
+for k, v in sorted(GAPS.items(), key=lambda kv: kv[1])[:16]:
+    print("  gap %-16s %.3f" % (k, v))
 print("vertices:", {n: r3(p) for n, p in zip("EABCD", P5)})

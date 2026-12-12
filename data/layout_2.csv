@@ -1,0 +1,11 @@
+id,item,x,y,facing_deg,note
+C0,CHAIR1,0.328,0.460,54.5,corner chair: on the bisector of the angle at E, its back edge 0.23 from E (0.65 wide in a wedge 0.645 wide there: its back corners clip the walls by ~2 mm), facing out along the bisector
+S1,SOFA2,1.440,0.335,90.0,right wall E-D at 0.84-2.04 from E, back against the wall
+C1,CHAIR1,2.415,0.335,90.0,right wall E-D at 2.09-2.74
+C2,CHAIR1,3.115,0.335,90.0,right wall E-D at 2.79-3.44
+S2,SOFA2,-0.152,1.471,19.0,left wall E-A at 0.84-2.04 from E, back against the wall
+C3,CHAIR1,-0.470,2.392,19.0,left wall E-A at 2.09-2.74
+T1,TABLE,1.775,1.320,90.0,in front of the right sofa: long side parallel to the wall, 0.40 clear from the sofa front, slid 0.34 along the wall away from E (centre at 1.78 from E, 1.32 off the wall)
+T2,TABLE,0.670,2.108,19.0,in front of the left sofa: long side parallel to the wall, 0.40 clear from the sofa front, slid 0.34 along the wall away from E (centre at 1.78 from E, 1.32 off the wall)
+TT1,TVTABLE,-0.621,3.859,-76.4,TV table against the short side A-B (0.70 along it from A); facing the deck; PLACEHOLDER size 0.60 x 0.45 x 0.60 (TBC)
+TV1,TV,-0.621,3.859,-76.4,TV on the TV table; PLACEHOLDER size 1.10 wide x 0.65 high (TBC)
