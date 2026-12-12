@@ -606,3 +606,6 @@
 )
 #v(4pt)
 #feat-table(("CRACK1",))
+
+// ---------- the wall concepts A, B, C (sheets 7-15): studies/walls.typ ----------
+#include "walls.typ"

@@ -20,6 +20,7 @@ In the viewer:
 |---|---|
 | `viewer.html` | the viewer (three.js, orbit controls, the buttons) |
 | `majlis_existing.js` | the geometry: every solid as a prism (a plan polygon + two heights); the two Norfolk pines as explicit meshes (a tapered trunk, flat tiers of five blades, a paver-ringed planter). Written by `build_model.py`: do not edit by hand |
+| `walls_spec.py` | the three wall concepts (A, B, C): the common build-up, the arches, the circuits (strip lengths, watts, drivers), the power points; writes `../data/walls.csv`; used by `blender/build_walls.py` and `studies/walls.typ` |
 | `build_model.py` | builds `majlis_existing.js` from `../data/measurements.csv` (the same pentagon as `studies/existing.typ`), `../data/furniture.csv` + `../data/layout_2.csv` (the furniture, placed; it prints the smallest gaps) and `../data/site_features.csv` (the trees, the electrical, the crack). Run `python 3d/build_model.py` after the measurements, the furniture, the features or the assumed values change |
 | `lib/three.min.js`, `lib/OrbitControls.js` | three.js r147 and its orbit controls, local copies (MIT licence) |
 
