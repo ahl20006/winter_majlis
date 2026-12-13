@@ -1,4 +1,5 @@
-"""walls_spec.py · Winter majlis · the THREE wall concepts (A round arch, B pointed arch, C full stone + wood): one source for the numbers.
+"""walls_spec.py · Winter majlis · the THREE wall concepts (A round arch, B pointed arch, C full stone + wood) and the three PLAIN variants
+(P1 cornice wash, P2 top + bottom glow, P3 scallops: the same plain wall, the lighting only): one source for the numbers.
 
 Scope: the two walls E-A and E-D only (finishes, arches, stone relief, paint, cornice, skirting, wall lighting, sockets, switches, cabling).
 The shell, layout-2, the trees and the existing renders are not touched.
@@ -209,6 +210,116 @@ def rows(c):
     return R
 
 
+# ---------- the PLAIN walls (13 Dec 2026): P1, P2, P3 · the same plain wall three times, differing ONLY in the lighting ----------
+# Walls E-A and E-D completely plain: no stone relief, no pattern, no arch, no fluted wood. The same build-up as A / B / C; smooth exterior
+# plaster in warm light off-white, matte with a very soft sheen (satin), no texture; the same skirting and cornice; the sockets as above with
+# P2 / P3 back at 2.06 from E (no arch in the way). All light 2700 K, CRI >= 90, IP65, warm only.
+PLAIN = {
+    "P1": "cornice wash only",
+    "P2": "top + bottom glow",
+    "P3": "scallops",
+}
+PLAIN_COL = "#EFE8DC"                                       # warm light off-white, satin
+PLAIN_P23 = 2.06
+WASH_DIM_P2 = 0.60                                          # P2: the cornice wash set to 60 % on its dimmer
+FLOAT_GAP = 0.02                                            # P2: the skirting stands 0.02 off the wall face, the LED strip behind its top edge washing UP
+GLOW_W_PER_M = 4.8                                          # P2: the skirting strip, 24 V, 60 LED/m (ASSUMED: half the cornice strip's output for a base glow)
+GRAZER_PITCH, GRAZER_OFF, GRAZER_BEAM = 0.70, 0.15, 24      # P3: recessed wall-grazer downlights in the cornice soffit: every 0.70 m, 0.15 from the wall face, 24 deg
+GRAZER_W = DOWNLIGHT_W                                      # the same 3 W mini downlight as concept A's
+GRAZER_DIA = 0.035
+CORNICE_D_P3 = 0.20                                         # P3 ONLY: a downlight 0.15 from the face does not fit a 0.12 cornice (0.15 + 0.0175 + an edge): 0.20 deep
+CORNER_W, CORNER_BEAM, CORNER_DIA = 6.0, 40, 0.06           # P3: ONE wider, soft downlight in the corner E above the corner chair (the tall soft scallop)
+WALL_ANGLE_E = 109.0                                        # the angle between the two walls at E (README: ~109 deg)
+CORNER_ALONG = round(GRAZER_OFF / math.tan(math.radians(WALL_ANGLE_E / 2)), 2)   # on the bisector, 0.15 from BOTH faces: this far from E along either wall
+
+
+def grazers(W):
+    """P3: the grazers' positions along wall W (m from E): the first one pitch from E, then every pitch, none nearer the post than half a pitch"""
+    out, s = [], GRAZER_PITCH
+    while s <= WALL_LEN[W] - GRAZER_PITCH / 2 + 1e-9:
+        out.append(round(s, 2))
+        s += GRAZER_PITCH
+    return out
+
+
+N_GRAZERS = len(grazers("E-A")) + len(grazers("E-D"))
+HATCH = {"P1": (0.55, 0.15), "P2": (0.55, 0.15), "P3": (0.50, 0.10)}   # the driver box's hatch: from the post D back (P3: 0.05 nearer D, clear of the grazer at 3.50)
+
+
+def plain_circuits(v):
+    """the dimmer circuits of a plain variant: strips (m), watts (installed)"""
+    L3 = {"strip_m": 0.0, "W": round(3 * LANTERN_W, 1), "what": "the existing 3 star lanterns (LED filament bulbs 4 W, 230 V, trailing-edge dimmer)"}
+    L4 = {"strip_m": 0.0, "W": round(STEPLIGHTS * STEPLIGHT_W, 1), "what": "the existing %d step lights (24 V, re-fed from the driver box)" % STEPLIGHTS}
+    wash = {"strip_m": CORNICE_STRIP, "W": round(CORNICE_STRIP * STRIP_W_PER_M, 1), "what": "cornice wall-wash: one strip the full length of both walls (%.2f + %.2f)" % (WALL_LEN["E-A"], WALL_LEN["E-D"])}
+    if v == "P1":
+        return {"L1": wash, "L3": L3, "L4": L4}
+    if v == "P2":
+        wash = dict(wash, what=wash["what"] + "; set to %d %% (%.1f W)" % (WASH_DIM_P2 * 100, wash["W"] * WASH_DIM_P2))
+        glow = {"strip_m": CORNICE_STRIP, "W": round(CORNICE_STRIP * GLOW_W_PER_M, 1), "what": "floating-skirting glow: one strip behind the skirting's top edge, facing UP, the full length of both walls"}
+        return {"L1": wash, "L2": glow, "L3": L3, "L4": L4}
+    graz = {"strip_m": 0.0, "W": round(N_GRAZERS * GRAZER_W, 1), "what": "%d recessed wall-grazer downlights (3 W, %d deg) in the cornice soffit: %d on E-A + %d on E-D" % (N_GRAZERS, GRAZER_BEAM, len(grazers("E-A")), len(grazers("E-D")))}
+    corner = {"strip_m": 0.0, "W": CORNER_W, "what": "one soft downlight (6 W, %d deg) in the cornice at the corner E, above the corner chair" % CORNER_BEAM}
+    return {"L1": graz, "L2": corner, "L3": L3, "L4": L4}
+
+
+def plain_rows(v):
+    """data/walls.csv rows for the plain variant v (the build-up rows repeated so that each variant is complete)"""
+    L = WALL_LEN
+    both = round(L["E-A"] + L["E-D"], 2)
+    face = round(both * FACE_H, 1)
+    cd = CORNICE_D_P3 if v == "P3" else CORNICE_D
+    col = "%s warm light off-white, satin (matte with a very soft sheen)" % PLAIN_COL
+    R = []
+    add = lambda *a: R.append(dict(zip(("id", "element", "wall", "material", "colour", "size", "along_from_E_m", "height_above_deck_m", "light_spec", "qty", "unit", "note"), (*a,))))
+    add("W0", "existing wall: inspect the crack (CRACK1) and the damp base before works", "both", "existing blockwork / plaster", "", "", "", "", "", 1, "item", "the wall stays; the crack and the damp band stay behind the new face")
+    add("W1", "base repair: remove the flaking plaster 0-0.30, waterproofing slurry on the wall base", "both", "cementitious waterproofing slurry, 2 coats", "", "0.30 high", "0 to %.2f" % both, "0 - 0.30", "", round(both * 0.30, 1), "m2", "")
+    add("W2", "galvanised steel stud frame fixed to the wall, 50 mm cavity", "both", "galvanised C-studs 50 mm at 0.40 centres, top and bottom tracks", "", "cavity %.0f mm" % (CAVITY * 1000), "", "", "", face, "m2", "%d studs" % (int(both / STUD_C) + 2))
+    add("W3", "12 mm exterior cement board, joints taped (alkali-resistant mesh), full skim", "both", "fibre-cement board 12 mm, exterior grade; polymer skim 3 mm", "", "new face %.3f proud of the old" % BUILDUP, "", "", "", face, "m2", "screws countersunk and filled: none visible")
+    add("W4", "cavity closed and sealed on every edge: top under the cornice, bottom on the skirting, both ends at the posts", "both", "exterior PU sealant on backing rod", "", "", "", "", "", round(2 * both + 4 * FACE_H, 1), "m", "no open gap anywhere (geckos / insects)")
+    add("W5", "cables in conduit INSIDE the cavity, fed from the existing stubs WIRE-L (0.30 from E on E-A) and WIRE-R (2.00 from E on E-D) at the top", "both", "20 mm PVC conduit, flush boxes", "", "", "", "", "", round(2 * both + 6, 0), "m", "no chasing of the old cracked wall")
+    if v == "P3":
+        add("W6", "cornice under the beams, full length, NO strip: the grazer downlights recessed in its soffit", "both", "cement-board box; sealed cut-outs for the downlights", col, "%.2f high × %.2f deep" % (CORNICE_H, cd), "0 to %.2f" % both, "%.2f - %.2f" % (FACE_H - CORNICE_H, FACE_H), "L1 %d grazers + L2 the corner downlight" % N_GRAZERS, both, "m", "0.20 deep in P3 only (0.12 in P1 / P2): a downlight 0.15 from the face needs it")
+    else:
+        add("W6", "cornice under the beams, full length, with a recessed aluminium LED channel facing DOWN at its front lip (wall-wash)", "both", "cement-board box; aluminium channel + frosted diffuser", col, "%.2f high × %.2f deep" % (CORNICE_H, cd), "0 to %.2f" % both, "%.2f - %.2f" % (FACE_H - CORNICE_H, FACE_H), "L1 strip %.2f m" % CORNICE_STRIP, both, "m", "the same as concepts A / B / C")
+    if v == "P2":
+        add("W7", "FLOATING skirting: stands %.2f off the wall face on a continuous aluminium carrier; sealed joint to the deck" % FLOAT_GAP, "both", "light cream travertine-look porcelain, matte, 12 mm, on an aluminium carrier profile", "#E9DFCC light cream travertine", "%.2f high, %.2f off the face" % (SKIRT_H, FLOAT_GAP), "0 to %.2f" % both, "0 - %.2f" % SKIRT_H, "L2 strip behind the top edge", both, "m", "exterior PU sealant at the deck")
+        add("W9", "the skirting's slot closed: an opal diffuser flush in the top lip, sealed both sides; end caps at the posts A and D, the corner E mitred and sealed", "both", "opal polycarbonate diffuser %.0f mm; aluminium end caps; clear exterior silicone / PU" % (FLOAT_GAP * 1000), "", "slot %.2f wide" % FLOAT_GAP, "0 to %.2f" % both, "%.2f (the skirting's top)" % SKIRT_H, "", both, "m", "no gap left open (geckos / insects); the diffuser lifts out for the strip")
+    else:
+        add("W7", "skirting, sealed joint to the deck", "both", "light cream travertine-look porcelain, matte, 12 mm", "#E9DFCC light cream travertine", "%.2f high" % SKIRT_H, "0 to %.2f" % both, "0 - %.2f" % SKIRT_H, "", both, "m", "exterior PU sealant at the deck")
+    h0, h1 = HATCH[v]
+    add("W8", "driver box: ONE sealed, accessible box inside the cornice near D, with an access hatch", "E-D", "IP65 box with the 24 V drivers and the PWM dimmer receivers", "", "0.40 × 0.12 × 0.13 (hatch 0.40 on the cornice's underside)", "%.2f to %.2f" % (L["E-D"] - h0, L["E-D"] - h1), "%.2f - %.2f" % (FACE_H - CORNICE_H, FACE_H), "drivers: see the circuits", 1, "pc", "0.05 nearer D than in P1 / P2: clear of the grazer at 3.50" if v == "P3" else "")
+    add("F1", "PLAIN wall field, both walls: no relief, no pattern, no arch, no wood", "both", "smooth exterior plaster (the skim), exterior acrylic, no texture", col, "", "0 to %.2f" % both, "%.2f - %.2f" % (SKIRT_H, FACE_H - CORNICE_H), "", round(both * (FACE_H - CORNICE_H - SKIRT_H), 1), "m2", "a smooth plain wall under grazing light shows every wave: level 5 skim, checked with a raking lamp before paint")
+    cir = plain_circuits(v)
+    if v in ("P1", "P2"):
+        w = cir["L1"]
+        add("L1", "cornice wall-wash strip, facing down at the cornice lip", "both", "LED strip 24 V 2700 K CRI>=90 IP65, 9.6 W/m, aluminium channel, frosted diffuser", "", "%.2f m" % w["strip_m"], "0 to %.2f" % both, "%.2f (the cornice lip)" % (FACE_H - CORNICE_H),
+            "%.1f W; driver %d W; dimmer D1%s" % (w["W"], driver(w["W"]), " at %d %% = %.1f W" % (WASH_DIM_P2 * 100, w["W"] * WASH_DIM_P2) if v == "P2" else ""), w["strip_m"], "m", w["what"])
+    if v == "P2":
+        w = cir["L2"]
+        add("L2", "floating-skirting glow strip behind the skirting's top edge, facing UP the wall base", "both", "LED strip 24 V 2700 K CRI>=90 IP65, %.1f W/m, in the carrier's channel under the opal diffuser" % GLOW_W_PER_M, "", "%.2f m" % w["strip_m"], "0 to %.2f" % both, "%.2f (behind the skirting's top edge)" % SKIRT_H, "%.1f W; driver %d W; dimmer D2" % (w["W"], driver(w["W"])), w["strip_m"], "m", w["what"])
+    if v == "P3":
+        w = cir["L1"]
+        add("L1", "recessed wall-grazer downlights in the cornice soffit, %.2f from the wall face, every %.2f m" % (GRAZER_OFF, GRAZER_PITCH), "both", "LED mini downlight 3 W 24 V 2700 K CRI>=90, %d°, IP65, recessed, dia %.3f" % (GRAZER_BEAM, GRAZER_DIA), "", "dia %.3f" % GRAZER_DIA,
+            "E-A: %s; E-D: %s" % (" / ".join("%.2f" % s for s in grazers("E-A")), " / ".join("%.2f" % s for s in grazers("E-D"))), "%.2f (the cornice soffit)" % (FACE_H - CORNICE_H), "%.1f W; driver %d W; dimmer D1" % (w["W"], driver(w["W"])), N_GRAZERS, "pcs", w["what"])
+        w = cir["L2"]
+        add("L2", "corner downlight: ONE tall soft scallop centred in the corner E above the corner chair", "corner E", "LED downlight 6 W 24 V 2700 K CRI>=90, %d°, soft-edge lens, IP65, recessed, dia %.2f" % (CORNER_BEAM, CORNER_DIA), "", "dia %.2f" % CORNER_DIA,
+            "%.2f (on the bisector, %.2f from both faces)" % (CORNER_ALONG, GRAZER_OFF), "%.2f (the cornice soffit)" % (FACE_H - CORNICE_H), "%.1f W; driver %d W; dimmer D2" % (w["W"], driver(w["W"])), 1, "pc", w["what"])
+    add("L3", "the existing 3 star lanterns (LIGHT1) on their own dimmer", "ceiling", "LED filament bulbs 4 W 2700 K, 230 V", "", "", "", "", "%.1f W; trailing-edge dimmer D3" % cir["L3"]["W"], 3, "pcs", "existing; re-wired to S1")
+    add("L4", "the existing step lights on their own dimmer", "deck riser", "LED 1.5 W 24 V 2700 K, IP65", "", "", "", "", "%.1f W; driver %d W; dimmer D4" % (cir["L4"]["W"], driver(cir["L4"]["W"])), STEPLIGHTS, "pcs", "existing; re-fed from the driver box")
+    add("E0", "remove the existing high socket SKT1 (wall E-D, 1.20 from E, 2.12 above the deck)", "E-D", "", "", "", "1.20", "2.12", "", 1, "item", "its feed re-used in the cavity")
+    gang = "3-gang dimmer plate L1, L3, L4 (trailing-edge for L3; 24 V PWM dimmers for L1, L4)" if v == "P1" else "4-gang dimmer plate L1-L4 (trailing-edge for L3; 24 V PWM dimmers for L1, L2, L4)"
+    for pid, wall, along, h, what, note in POINTS:
+        if pid in ("P2", "P3"):
+            along, note = PLAIN_P23, "back at 2.06 (no arch), in the gap line between the sofa and the chair"
+        if pid == "S1":
+            what = gang
+        add(pid, what, wall, "IP44 flush plate with flip cover, ivory" if pid != "S1" else "%s dimmer plate, ivory" % gang.split()[0], "", "0.086 × 0.086" if pid != "S1" else "0.146 × 0.086", "%.2f" % along, "%.2f" % h, "", 1, "pc", note)
+    add("E1", "circuits: lighting (%s) / sockets (P1-P4) / heater (P5, 16 A) each on its own MCB, all on a 30 mA RCD" % ", ".join(cir), "both", "", "", "", "", "", "", 1, "item", "the lighting circuit feeds the driver box and S1")
+    for r in R:
+        r["concept"] = v
+    return R
+
+
 def write_csv():
     out = ROOT / "data" / "walls.csv"
     cols = ["concept", "id", "element", "wall", "material", "colour", "size", "along_from_E_m", "height_above_deck_m", "light_spec", "qty", "unit", "note"]
@@ -217,6 +328,9 @@ def write_csv():
         w.writeheader()
         for c in "ABC":
             for r in rows(c):
+                w.writerow(r)
+        for v in PLAIN:
+            for r in plain_rows(v):
                 w.writerow(r)
     return out
 
@@ -228,3 +342,7 @@ if __name__ == "__main__":
     for c in "ABC":
         cir = circuits(c)
         print("concept %s: " % c + " | ".join("%s %.2f m %.1f W (driver %s)" % (k, v["strip_m"], v["W"], driver(v["W"]) if k != "L3" else "230 V") for k, v in cir.items()))
+    for p in PLAIN:
+        cir = plain_circuits(p)
+        print("plain %s (%s): " % (p, PLAIN[p]) + " | ".join("%s %.2f m %.1f W (driver %s)" % (k, v["strip_m"], v["W"], driver(v["W"]) if k != "L3" else "230 V") for k, v in cir.items()) + " | total %.1f W" % sum(v["W"] for v in cir.values()))
+    print("P3: %d grazers (E-A %s; E-D %s) + 1 corner downlight %.2f from E on the bisector" % (N_GRAZERS, grazers("E-A"), grazers("E-D"), CORNER_ALONG))

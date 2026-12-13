@@ -477,18 +477,19 @@ except TypeError:
 scene.view_settings.look = "None"
 
 times = []
-for c in opt["concepts"]:
-    moved = build_concept(c)
-    os.makedirs(os.path.join(opt["out"], c), exist_ok=True)
-    for view in opt["views"]:
-        cam, mode = view.split("_")[0], view.split("_")[-1]
-        set_night(mode == "night")
-        scene.camera = bpy.data.objects[CAMS[cam]]
-        scene.render.filepath = os.path.join(opt["out"], c, view + ".png")
-        t0 = time.time()
-        bpy.ops.render.render(write_still=True)
-        dt = time.time() - t0
-        times.append((c, view, dt))
-        print("rendered %s %s in %.1f s" % (c, view, dt), flush=True)
-    clear_concept(moved)
-print("RENDER TIMES " + " | ".join("%s/%s %.1f s" % t for t in times) + " | " + device)
+if __name__ == "__main__":                                   # blender/build_plain.py reads this file for its helpers and renders its own variants
+    for c in opt["concepts"]:
+        moved = build_concept(c)
+        os.makedirs(os.path.join(opt["out"], c), exist_ok=True)
+        for view in opt["views"]:
+            cam, mode = view.split("_")[0], view.split("_")[-1]
+            set_night(mode == "night")
+            scene.camera = bpy.data.objects[CAMS[cam]]
+            scene.render.filepath = os.path.join(opt["out"], c, view + ".png")
+            t0 = time.time()
+            bpy.ops.render.render(write_still=True)
+            dt = time.time() - t0
+            times.append((c, view, dt))
+            print("rendered %s %s in %.1f s" % (c, view, dt), flush=True)
+        clear_concept(moved)
+    print("RENDER TIMES " + " | ".join("%s/%s %.1f s" % t for t in times) + " | " + device)

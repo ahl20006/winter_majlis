@@ -609,3 +609,6 @@
 
 // ---------- the wall concepts A, B, C (sheets 7-15): studies/walls.typ ----------
 #include "walls.typ"
+
+// ---------- the plain walls P1, P2, P3: the lighting only (sheets 10-12, the pages 16-18): studies/plain.typ ----------
+#include "plain.typ"
