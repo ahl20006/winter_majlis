@@ -1,0 +1,30 @@
+concept,circuit,id,type,wall,along_from_E_m,x,y,height_above_deck_m,watts,beam_deg,note
+F1,L1,GZ-A-0.70,grazer downlight,E-A,0.70,-0.025,0.732,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-A-1.40,grazer downlight,E-A,1.40,-0.253,1.394,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-A-2.10,grazer downlight,E-A,2.10,-0.481,2.056,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-A-2.80,grazer downlight,E-A,2.80,-0.709,2.717,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-A-3.50,grazer downlight,E-A,3.50,-0.937,3.379,2.37,3.0,24,in the cornice soffit
+F1,L2,WASH-A,cornice wall-wash strip,E-A,0 to 4.15,,,2.37,39.8,,"at the cornice lip, 0.195 from the face; set to 30 %"
+F1,L1,GZ-D-0.70,grazer downlight,E-D,0.70,0.700,0.215,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-D-1.40,grazer downlight,E-D,1.40,1.400,0.215,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-D-2.10,grazer downlight,E-D,2.10,2.100,0.215,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-D-2.80,grazer downlight,E-D,2.80,2.800,0.215,2.37,3.0,24,in the cornice soffit
+F1,L1,GZ-D-3.50,grazer downlight,E-D,3.50,3.500,0.215,2.37,3.0,24,in the cornice soffit
+F1,L2,WASH-D,cornice wall-wash strip,E-D,0 to 4.05,,,2.37,38.9,,"at the cornice lip, 0.195 from the face; set to 30 %"
+F1,L4,CORNER,corner downlight,corner E,0.11,0.153,0.215,2.37,6.0,40,above the corner chair
+F1,L3,LANTERNS,the existing 3 star lanterns,ceiling,,1.340,1.930,existing,12.0,,kept; the plate on the ceiling as now
+F2,L1,WASH-A,cornice wall-wash strip,E-A,0 to 4.15,,,2.37,39.8,,"at the cornice lip, 0.100 from the face"
+F2,L1,WASH-D,cornice wall-wash strip,E-D,0 to 4.05,,,2.37,38.9,,"at the cornice lip, 0.100 from the face"
+F2,L2,PIN-T1-1,pinhole downlight,ceiling,,1.465,1.320,2.55,7.0,36,over the coffee table T1; 0.11 from the nearest beam's axis
+F2,L2,PIN-T1-2,pinhole downlight,ceiling,,2.085,1.320,2.55,7.0,36,over the coffee table T1; 0.21 from the nearest beam's axis
+F2,L2,PIN-T2-1,pinhole downlight,ceiling,,0.569,2.401,2.55,7.0,36,over the coffee table T2; 0.27 from the nearest beam's axis
+F2,L2,PIN-T2-2,pinhole downlight,ceiling,,0.771,1.815,2.55,7.0,36,over the coffee table T2; 0.24 from the nearest beam's axis
+F2,L3,LANTERNS,the existing 3 star lanterns,ceiling,,1.340,1.930,existing,12.0,,kept; the plate on the ceiling as now
+F3,L1,SLOT-A,perimeter slot wall-wash strip,E-A,0 to 4.15,,,2.50,39.8,,"in the 0.05 slot, the diffuser 0.045 above the ceiling"
+F3,L1,SLOT-D,perimeter slot wall-wash strip,E-D,0 to 4.05,,,2.50,38.9,,"in the 0.05 slot, the diffuser 0.045 above the ceiling"
+F3,L2,DL-G1,downlight,ceiling,,0.237,1.994,2.45,7.0,36,"0.87 off wall E-A, 1.99 off wall E-D (old faces)"
+F3,L2,DL-G2,downlight,ceiling,,1.690,0.930,2.45,7.0,36,"1.90 off wall E-A, 0.93 off wall E-D (old faces)"
+F3,L2,DL-G3,downlight,ceiling,,0.946,2.962,2.45,7.0,36,"1.86 off wall E-A, 2.96 off wall E-D (old faces)"
+F3,L2,DL-G4,downlight,ceiling,,2.399,1.898,2.45,7.0,36,"2.89 off wall E-A, 1.90 off wall E-D (old faces)"
+F3,L4,LINE-E,corner light line,corner E,0.00,,,2.00 to 2.45,2.2,,recessed in the corner between the two new faces
+F3,L3,LANTERNS,the existing 3 star lanterns,ceiling,,1.340,1.930,existing,12.0,,kept; the plate on the new ceiling (the cords 0.07 shorter)

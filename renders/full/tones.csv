@@ -1,0 +1,13 @@
+concept,view,floor_hex,floor_L,walls_hex,walls_L,ceiling_hex,ceiling_L,dE_floor_walls,dE_walls_ceiling,dE_floor_ceiling,order,three_distinct_tones
+F1,CAM4_day,#988978,58,#AA9B8A,65,#C2BCB5,77,6.9,13.6,19.9,ceiling > walls > floor,yes
+F1,CAM4_night,#876846,46,#B09679,64,#6C553C,38,18.3,25.8,10.4,walls > floor > ceiling,yes
+F1,CAM2_night,#886946,47,#B79F82,67,#755C41,41,21.3,26.0,7.7,walls > floor > ceiling,yes
+F1,CAM5_close_night,not in view,,#B89F83,67,not in view,,,,,walls,1 of 3 in view: -
+F2,CAM4_day,#8C6E54,49,#9C846B,57,#926D47,49,8.7,13.5,8.0,walls > ceiling > floor,yes
+F2,CAM4_night,#A97E51,56,#B49371,63,#A67A4C,55,11.4,13.1,1.8,walls > floor > ceiling,NO
+F2,CAM2_night,#B58B61,61,#BC9D7E,67,#A97B4B,55,10.6,17.9,7.5,walls > floor > ceiling,yes
+F2,CAM5_close_night,not in view,,#BC9C7C,66,#A57340,53,,21.3,,walls > ceiling,2 of 3 in view: distinct
+F3,CAM4_day,#928477,56,#9C8B78,59,#9D8B78,59,4.6,0.4,4.8,ceiling > walls > floor,NO
+F3,CAM4_night,#AE957B,63,#A78B6A,60,#A18565,57,5.7,2.3,7.3,floor > walls > ceiling,NO
+F3,CAM2_night,#B8A28A,68,#B3987A,65,#A58969,59,5.5,5.9,10.8,floor > walls > ceiling,yes
+F3,CAM5_close_night,not in view,,#B3987A,65,#C2AC93,72,,8.2,,ceiling > walls,2 of 3 in view: distinct
