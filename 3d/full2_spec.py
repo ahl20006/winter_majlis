@@ -384,6 +384,9 @@ def write_csv():
         w = csv.DictWriter(f, fieldnames=LIGHT_COLS, lineterminator="\n")
         w.writeheader()
         w.writerows(light_rows())
+    if (HERE / "final_spec.py").exists():                   # G1-final keeps its column in data/concepts_full.csv
+        import final_spec
+        final_spec.add_columns()
     return out, out2
 
 

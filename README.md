@@ -175,3 +175,21 @@ python 3d/full2_spec.py                                   # the columns G1-G3 of
 & $B -b -P blender/build_full2.py                        # renders renders/full2/G1|G2|G3/*.png + tones.csv (options after --: --samples --size --concepts G1,G3 --views CAM4_day,...)
 python blender/compare_full2.py                           # renders/full2/compare.png and renders/full2/best_F_vs_G.png
 ```
+
+## G1 final (the approved concept) · tag `g1-final` · 15 Dec 2026
+
+The owner approved **G1 "Festoon"** as on page 22 of the PDF with **one change: the floor colour**.
+
+- **Changed:** floor, coping, riser and skirting tile: light lead grey **#B2B1AD** (was #C9C6C0), the same 120 × 120 matte R10; grout **#A5A4A0**, 2 mm epoxy (the owner's colours).
+- **Everything else exactly as G1:** structure #F4F2EE, walls #ECE9E3, opal panels, the festoon strings under the beams (L1 58 W), the wall string on its own dimmer (L2 23 W), the star lanterns (L3 12 W), 93 W in all; the furniture, layout-2.
+- **Data:** `3d/final_spec.py` adds the column `G1-final` to `data/concepts_full.csv` (the column `G1` stays as rendered in the second round; re-running `3d/full_spec.py` or `3d/full2_spec.py` keeps the new column) and writes `data/g1_final_materials.csv`: the colour and material schedule M1–M12 (tile, coping, riser, skirting, grout, walls, all steel, opal panels, lantern frames, festoon cable, bulbs, plates) with the hex code and the **market name** of each material. The market names are the generic trade names to ask a supplier for: **no brand and no product code is chosen**; each colour is matched to its hex or to a sample by the supplier.
+- **Renders** (`blender/build_final.py`, which reuses `blender/build_full2.py`; Cycles, 64 samples, 1200 × 900, denoised, AgX, the same exposures as before; the laptop is kept awake; on the CPU: this laptop has only Intel UHD Graphics, which Cycles cannot use): `renders/final/G1/CAM4_day, CAM4_night, CAM2_night, CAM1_day.png`; `python blender/sheet_final.py` writes the labelled 2 × 2 grid `renders/final/G1/sheet.png`. No earlier render is changed: `renders/full2/G1` keep the floor #C9C6C0.
+- **Tone check** (`renders/final/G1/tones.csv`, the same method as before): three distinct tones in the two day views (ΔE 14 between each pair); in the two night views the floor stands apart (ΔE 14–16) but the structure / ceiling and the walls read as one tone (ΔE 2.4 and 2.6), as in G1. By the colours themselves: structure / ceiling L\* 96 > walls L\* 92 > floor L\* 72 (the floor was L\* 80).
+- **Drawings:** sheet 19 (page 25) "G1 FINAL" of `output/winter_majlis.pdf` (`studies/final.typ`, included by `studies/existing.typ`): the four renders, the palette and the colour and material schedule. Sheet 16 (page 22, `studies/full2.typ`) now reads the column `G1-final`: its plan, elevations, colour strip and schedule show the final floor and grout colours, with a note that the second round's renders keep the earlier floor.
+- **Assumptions and approximations:** the tile's name "light lead grey stone-look porcelain" and every market name (generic, to confirm with the supplier); the bulbs' hex #FFC27B is the lit amber glass as the renders draw it, not a paint colour; the opal sheet's hex, the white festoon cable and the place of the wood accent are as assumed in G1; the steel's paint areas other than the beams' length, and the existing roof sheets' profile and thickness: to measure on the next visit; the pictures' approximations are those of the second round.
+
+```powershell
+python 3d/final_spec.py                                   # the column G1-final of data/concepts_full.csv + data/g1_final_materials.csv
+& $B -b -P blender/build_final.py                        # renders renders/final/G1/*.png + tones.csv (options after --: --samples --size --views CAM4_day,...)
+python blender/sheet_final.py                             # renders/final/G1/sheet.png
+```

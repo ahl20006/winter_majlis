@@ -618,3 +618,6 @@
 
 // ---------- the second round G1, G2, G3: one white / light-grey palette, festoon / hidden glow / globes (sheets 16-18, the pages 22-24): studies/full2.typ ----------
 #include "full2.typ"
+
+// ---------- G1 FINAL: the approved concept G1 with the floor in light lead grey: the four renders + the colour and material schedule (sheet 19, the page 25): studies/final.typ ----------
+#include "final.typ"

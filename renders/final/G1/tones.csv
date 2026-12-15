@@ -1,0 +1,5 @@
+concept,view,floor_hex,floor_L,walls_hex,walls_L,ceiling_hex,ceiling_L,dE_floor_walls,dE_walls_ceiling,dE_floor_ceiling,order,three_distinct_tones
+G1-final,CAM4_day,#7D756E,50,#A39789,63,#C3BDB6,77,14.0,14.6,27.2,ceiling > walls > floor,yes
+G1-final,CAM4_night,#684F34,36,#916F4A,49,#8D6E4C,49,15.1,2.4,13.7,walls > ceiling > floor,NO
+G1-final,CAM2_night,#6C5236,37,#977550,52,#917250,50,15.7,2.6,13.7,walls > ceiling > floor,NO
+G1-final,CAM1_day,#7D746B,49,#A49789,63,#C1BBB3,76,14.2,13.7,26.9,ceiling > walls > floor,yes

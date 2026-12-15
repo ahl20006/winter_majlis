@@ -9,12 +9,17 @@
 // wall's inner face. The helpers of the first round (studies/full.typ) are reused.
 #import "@preview/cetz:0.4.2"
 #import "walls.typ": green, dark, red, soft, led, EA, ED, BC, deck-h, crows, fl, frows, num, POST, L, BUILD, FACE-H, f2, hatch, hatch2, hdim, vdim, add, sub, mul, dot, len, unit, perp, pol, dir, B, C, E, A, D, G, nA, nD, wt, Eout, on-wall, to-plan, p-front, hE
-#import "full.typ": tr, val, col, hexs, qty, lay, SK, CORN-H, COPING, BEAM-S, soffit, off-poly, clip, P5, open3, deck, deck-c, field, roof, roof-in, y-row0, x-joint0, foot, wallcol, floorcol, metalcol, plan-shell, swatch, q, cell
+#import "full.typ": tr, val as val0, col as col0, hexs as hexs0, qty as qty0, lay, SK, CORN-H, COPING, BEAM-S, soffit, off-poly, clip, P5, open3, deck, deck-c, field, roof, roof-in, y-row0, x-joint0, foot, wallcol, floorcol as floorcol0, metalcol, plan-shell, swatch, q as q0, cell
 #set page(paper: "a3", flipped: true, margin: 14mm, fill: rgb("#fbfaf6"))
 #set text(font: ("Segoe UI", "Arial", "DejaVu Sans"), size: 8.5pt)
 #set par(leading: 0.5em)
 
 // ---------- the data ----------
+// G1 was approved with ONE change, the floor colour (15 Dec 2026): its sheet reads the column G1-final of data/concepts_full.csv (the floor
+// light lead grey, the owner's grout; every other cell equals G1's). The column G1 stays as rendered in renders/full2/G1 (not changed).
+#let K(c) = if c == "G1" { "G1-final" } else { c }
+#let val(id, c) = val0(id, K(c)); #let col(id, c) = col0(id, K(c)); #let hexs(id, c) = hexs0(id, K(c)); #let qty(id, c) = qty0(id, K(c))
+#let floorcol(c) = floorcol0(K(c)); #let q(id, c) = q0(id, K(c))
 #let grows = csv("../data/concepts_full2_lights.csv", row-type: dictionary)
 #let gl(c, t) = grows.filter(r => r.concept == c and r.type == t)
 #let P1(r) = to-plan((float(r.x), float(r.y)))
@@ -221,7 +226,7 @@
 #let colour-strip(c) = {
   let items = (("structure · half panels" + (if c == "G2" { " · slats · frame" } else { " · beams" }), hexs("CO1", c), none),)
   if c != "G2" { items.push(("opal roof panels", hexs("CE1", c), "sheet")) }
-  items += (("walls" + (if c != "G2" { " · cornice" } else { "" }), hexs("WA1", c), none), ("floor · coping · riser · skirting", hexs("FL1", c), none), ("epoxy grout", hexs("FL3", c), "assumed"),
+  items += (("walls" + (if c != "G2" { " · cornice" } else { "" }), hexs("WA1", c), none), ("floor · coping · riser · skirting", hexs("FL1", c), none), ("epoxy grout", hexs("FL3", c), if c == "G1" { "owner's" } else { "assumed" }),
             ("accent: light wood", hexs("CO2", c), "where: assumed"), ("socket plates", hexs("WA3", c), none))
   grid(columns: items.map(_ => 1fr), column-gutter: 2.5pt, ..items.map(i => swatch(i.at(0), i.at(1), note: i.at(2))))
 }
@@ -254,7 +259,7 @@
 #let full2-sheet(c, n) = {
   pagebreak(weak: true)
   set page(margin: 10mm)
-  sheet-title([#c · #val("NAME", c)], [sheet #n (page #(n + 6) of the PDF) · ONE shared palette: structure + half panels warm white #raw(hexs("CO1", c)), walls off-white #raw(hexs("WA1", c)) plain, large light warm-grey porcelain matte R10 with epoxy grout, skirting 0.10, the accent natural light wood #raw(hexs("CO2", c)) · owner's rules: NO light on the walls, NO low light (the step lights removed, nothing below 2.00), ALL light from ABOVE, warm 2200–2700 K, dimmable, the 3 star lanterns kept, everything solid and sealed · not changed: the structure, the half panels' geometry, layout-2, the trees, the paving · heights above the deck · data/concepts_full.csv])
+  sheet-title([#c · #val0("NAME", c)], [sheet #n (page #(n + 6) of the PDF) · #if c == "G1" [#text(fill: red, weight: "bold")[APPROVED · the floor UPDATED to the final colour: light lead grey #raw(hexs("FL1", c)) (was #raw(hexs0("FL1", c))), grout #raw(hexs("FL3", c))] (the final version: sheet 19; the renders of this round keep the earlier floor) · ]ONE shared palette: structure + half panels warm white #raw(hexs("CO1", c)), walls off-white #raw(hexs("WA1", c)) plain, large light #if c == "G1" [lead grey] else [warm-grey] porcelain matte R10 with epoxy grout, skirting 0.10, the accent natural light wood #raw(hexs("CO2", c)) · owner's rules: NO light on the walls, NO low light (the step lights removed, nothing below 2.00), ALL light from ABOVE, warm 2200–2700 K, dimmable, the 3 star lanterns kept, everything solid and sealed · not changed: the structure, the half panels' geometry, layout-2, the trees, the paving · heights above the deck · data/concepts_full.csv])
   grid(columns: (1fr, 1fr), column-gutter: 8mm, align(center, gelev(c, "E-A")), align(center, gelev(c, "E-D")))
   v(-2pt)
   grid(columns: (auto, auto, 1fr), column-gutter: 3mm,
