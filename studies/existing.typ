@@ -615,3 +615,6 @@
 
 // ---------- the full concepts F1, F2, F3: floor + deck edge + walls + ceiling + lighting + colours (sheets 13-15, the pages 19-21): studies/full.typ ----------
 #include "full.typ"
+
+// ---------- the second round G1, G2, G3: one white / light-grey palette, festoon / hidden glow / globes (sheets 16-18, the pages 22-24): studies/full2.typ ----------
+#include "full2.typ"

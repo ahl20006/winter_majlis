@@ -1,0 +1,137 @@
+concept,circuit,id,type,on,x,y,x2,y2,length_m,count,height_above_deck_m,watts,note
+G1,L1,B1,festoon string,beam 1,-1.090,3.735,-0.887,4.013,0.35,1,bulbs' bottoms from 2.36,1.0,"hook to hook 0.34, sag 0.03"
+G1,L1,B1-H1,festoon hook,beam 1,-1.090,3.735,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B1-H2,festoon hook,beam 1,-0.887,4.013,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B1-01,festoon bulb,beam 1,-0.988,3.874,,,,,2.39,1.0,
+G1,L1,B2,festoon string,beam 2,-0.852,3.045,-0.012,4.192,1.44,4,bulbs' bottoms from 2.30,4.0,"hook to hook 1.42, sag 0.10"
+G1,L1,B2-H1,festoon hook,beam 2,-0.852,3.045,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B2-H2,festoon hook,beam 2,-0.012,4.192,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B2-01,festoon bulb,beam 2,-0.742,3.195,,,,,2.38,1.0,
+G1,L1,B2-02,festoon bulb,beam 2,-0.536,3.477,,,,,2.33,1.0,
+G1,L1,B2-03,festoon bulb,beam 2,-0.329,3.760,,,,,2.33,1.0,
+G1,L1,B2-04,festoon bulb,beam 2,-0.122,4.042,,,,,2.38,1.0,
+G1,L1,B3,festoon string,beam 3,-0.614,2.354,0.472,3.837,1.85,5,bulbs' bottoms from 2.29,5.0,"hook to hook 1.84, sag 0.10"
+G1,L1,B3-H1,festoon hook,beam 3,-0.614,2.354,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B3-H2,festoon hook,beam 3,0.472,3.837,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B3-01,festoon bulb,beam 3,-0.485,2.531,,,,,2.38,1.0,
+G1,L1,B3-02,festoon bulb,beam 3,-0.278,2.813,,,,,2.34,1.0,
+G1,L1,B3-03,festoon bulb,beam 3,-0.071,3.096,,,,,2.32,1.0,
+G1,L1,B3-04,festoon bulb,beam 3,0.136,3.378,,,,,2.34,1.0,
+G1,L1,B3-05,festoon bulb,beam 3,0.342,3.661,,,,,2.38,1.0,
+G1,L1,B4,festoon string,beam 4,-0.376,1.663,0.956,3.483,2.27,7,bulbs' bottoms from 2.29,7.0,"hook to hook 2.26, sag 0.10"
+G1,L1,B4-H1,festoon hook,beam 4,-0.376,1.663,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B4-H2,festoon hook,beam 4,0.956,3.483,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B4-01,festoon bulb,beam 4,-0.330,1.726,,,,,2.41,1.0,
+G1,L1,B4-02,festoon bulb,beam 4,-0.124,2.008,,,,,2.36,1.0,
+G1,L1,B4-03,festoon bulb,beam 4,0.083,2.291,,,,,2.33,1.0,
+G1,L1,B4-04,festoon bulb,beam 4,0.290,2.573,,,,,2.32,1.0,
+G1,L1,B4-05,festoon bulb,beam 4,0.497,2.856,,,,,2.33,1.0,
+G1,L1,B4-06,festoon bulb,beam 4,0.703,3.138,,,,,2.36,1.0,
+G1,L1,B4-07,festoon bulb,beam 4,0.910,3.420,,,,,2.41,1.0,
+G1,L1,B5,festoon string,beam 5,-0.138,0.973,1.440,3.128,2.68,8,bulbs' bottoms from 2.29,8.0,"hook to hook 2.67, sag 0.10"
+G1,L1,B5-H1,festoon hook,beam 5,-0.138,0.973,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B5-H2,festoon hook,beam 5,1.440,3.128,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B5-01,festoon bulb,beam 5,-0.073,1.062,,,,,2.41,1.0,
+G1,L1,B5-02,festoon bulb,beam 5,0.134,1.345,,,,,2.37,1.0,
+G1,L1,B5-03,festoon bulb,beam 5,0.341,1.627,,,,,2.34,1.0,
+G1,L1,B5-04,festoon bulb,beam 5,0.548,1.909,,,,,2.33,1.0,
+G1,L1,B5-05,festoon bulb,beam 5,0.754,2.192,,,,,2.33,1.0,
+G1,L1,B5-06,festoon bulb,beam 5,0.961,2.474,,,,,2.34,1.0,
+G1,L1,B5-07,festoon bulb,beam 5,1.168,2.757,,,,,2.37,1.0,
+G1,L1,B5-08,festoon bulb,beam 5,1.375,3.039,,,,,2.41,1.0,
+G1,L1,B6a,festoon string,beam 6,0.100,0.282,1.141,1.704,1.78,5,bulbs' bottoms from 2.29,5.0,"hook to hook 1.76, sag 0.10"
+G1,L1,B6a-H1,festoon hook,beam 6,0.100,0.282,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B6a-H2,festoon hook,beam 6,1.141,1.704,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B6a-01,festoon bulb,beam 6,0.207,0.428,,,,,2.39,1.0,
+G1,L1,B6a-02,festoon bulb,beam 6,0.413,0.711,,,,,2.34,1.0,
+G1,L1,B6a-03,festoon bulb,beam 6,0.620,0.993,,,,,2.32,1.0,
+G1,L1,B6a-04,festoon bulb,beam 6,0.827,1.276,,,,,2.34,1.0,
+G1,L1,B6a-05,festoon bulb,beam 6,1.034,1.558,,,,,2.39,1.0,
+G1,L1,B6b,festoon string,beam 6,1.495,2.188,1.924,2.774,0.75,2,bulbs' bottoms from 2.33,2.0,"hook to hook 0.73, sag 0.07"
+G1,L1,B6b-H1,festoon hook,beam 6,1.495,2.188,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B6b-H2,festoon hook,beam 6,1.924,2.774,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B6b-01,festoon bulb,beam 6,1.606,2.340,,,,,2.37,1.0,
+G1,L1,B6b-02,festoon bulb,beam 6,1.813,2.622,,,,,2.37,1.0,
+G1,L1,B7,festoon string,beam 7,0.772,0.185,2.408,2.420,2.78,8,bulbs' bottoms from 2.29,8.0,"hook to hook 2.77, sag 0.10"
+G1,L1,B7-H1,festoon hook,beam 7,0.772,0.185,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B7-H2,festoon hook,beam 7,2.408,2.420,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B7-01,festoon bulb,beam 7,0.867,0.314,,,,,2.40,1.0,
+G1,L1,B7-02,festoon bulb,beam 7,1.073,0.596,,,,,2.36,1.0,
+G1,L1,B7-03,festoon bulb,beam 7,1.280,0.879,,,,,2.34,1.0,
+G1,L1,B7-04,festoon bulb,beam 7,1.487,1.161,,,,,2.33,1.0,
+G1,L1,B7-05,festoon bulb,beam 7,1.694,1.444,,,,,2.33,1.0,
+G1,L1,B7-06,festoon bulb,beam 7,1.900,1.726,,,,,2.34,1.0,
+G1,L1,B7-07,festoon bulb,beam 7,2.107,2.008,,,,,2.36,1.0,
+G1,L1,B7-08,festoon bulb,beam 7,2.314,2.291,,,,,2.40,1.0,
+G1,L1,B8,festoon string,beam 8,1.516,0.185,2.892,2.065,2.34,7,bulbs' bottoms from 2.29,7.0,"hook to hook 2.33, sag 0.10"
+G1,L1,B8-H1,festoon hook,beam 8,1.516,0.185,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B8-H2,festoon hook,beam 8,2.892,2.065,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B8-01,festoon bulb,beam 8,1.584,0.278,,,,,2.41,1.0,
+G1,L1,B8-02,festoon bulb,beam 8,1.791,0.560,,,,,2.36,1.0,
+G1,L1,B8-03,festoon bulb,beam 8,1.997,0.843,,,,,2.33,1.0,
+G1,L1,B8-04,festoon bulb,beam 8,2.204,1.125,,,,,2.32,1.0,
+G1,L1,B8-05,festoon bulb,beam 8,2.411,1.408,,,,,2.33,1.0,
+G1,L1,B8-06,festoon bulb,beam 8,2.618,1.690,,,,,2.36,1.0,
+G1,L1,B8-07,festoon bulb,beam 8,2.825,1.972,,,,,2.41,1.0,
+G1,L1,B9,festoon string,beam 9,2.260,0.185,3.377,1.711,1.90,6,bulbs' bottoms from 2.29,6.0,"hook to hook 1.89, sag 0.10"
+G1,L1,B9-H1,festoon hook,beam 9,2.260,0.185,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B9-H2,festoon hook,beam 9,3.377,1.711,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B9-01,festoon bulb,beam 9,2.301,0.242,,,,,2.41,1.0,
+G1,L1,B9-02,festoon bulb,beam 9,2.508,0.524,,,,,2.36,1.0,
+G1,L1,B9-03,festoon bulb,beam 9,2.715,0.807,,,,,2.33,1.0,
+G1,L1,B9-04,festoon bulb,beam 9,2.921,1.089,,,,,2.33,1.0,
+G1,L1,B9-05,festoon bulb,beam 9,3.128,1.372,,,,,2.36,1.0,
+G1,L1,B9-06,festoon bulb,beam 9,3.335,1.654,,,,,2.41,1.0,
+G1,L1,B10,festoon string,beam 10,3.003,0.185,3.861,1.356,1.47,4,bulbs' bottoms from 2.30,4.0,"hook to hook 1.45, sag 0.10"
+G1,L1,B10-H1,festoon hook,beam 10,3.003,0.185,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B10-H2,festoon hook,beam 10,3.861,1.356,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B10-01,festoon bulb,beam 10,3.122,0.347,,,,,2.38,1.0,
+G1,L1,B10-02,festoon bulb,beam 10,3.329,0.630,,,,,2.33,1.0,
+G1,L1,B10-03,festoon bulb,beam 10,3.535,0.912,,,,,2.33,1.0,
+G1,L1,B10-04,festoon bulb,beam 10,3.742,1.194,,,,,2.38,1.0,
+G1,L1,B11,festoon string,beam 11,3.747,0.185,3.977,0.499,0.40,1,bulbs' bottoms from 2.35,1.0,"hook to hook 0.39, sag 0.04"
+G1,L1,B11-H1,festoon hook,beam 11,3.747,0.185,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B11-H2,festoon hook,beam 11,3.977,0.499,,,,,2.52,,stainless eye hook in the beam's underside
+G1,L1,B11-01,festoon bulb,beam 11,3.862,0.342,,,,,2.39,1.0,
+G1,L2,W-A,festoon string,"cornice soffit, wall E-A",0.075,0.105,-1.253,3.958,4.08,12,bulbs' bottoms 2.25,12.0,one string round the corner E; 0.040 from the wall face; a clip at every socket
+G1,L2,W-D,festoon string,"cornice soffit, wall E-D",0.075,0.105,4.050,0.105,3.98,11,bulbs' bottoms 2.25,11.0,one string round the corner E; 0.040 from the wall face; a clip at every socket
+G1,L2,W-01,festoon bulb,E-A,-1.220,3.863,,,4.05,,2.29,1.0,length_m = along from E
+G1,L2,W-02,festoon bulb,E-A,-1.106,3.532,,,3.70,,2.29,1.0,length_m = along from E
+G1,L2,W-03,festoon bulb,E-A,-0.992,3.201,,,3.35,,2.29,1.0,length_m = along from E
+G1,L2,W-04,festoon bulb,E-A,-0.878,2.871,,,3.00,,2.29,1.0,length_m = along from E
+G1,L2,W-05,festoon bulb,E-A,-0.764,2.540,,,2.65,,2.29,1.0,length_m = along from E
+G1,L2,W-06,festoon bulb,E-A,-0.650,2.209,,,2.30,,2.29,1.0,length_m = along from E
+G1,L2,W-07,festoon bulb,E-A,-0.536,1.878,,,1.95,,2.29,1.0,length_m = along from E
+G1,L2,W-08,festoon bulb,E-A,-0.422,1.547,,,1.60,,2.29,1.0,length_m = along from E
+G1,L2,W-09,festoon bulb,E-A,-0.308,1.216,,,1.25,,2.29,1.0,length_m = along from E
+G1,L2,W-10,festoon bulb,E-A,-0.194,0.885,,,0.90,,2.29,1.0,length_m = along from E
+G1,L2,W-11,festoon bulb,E-A,-0.080,0.554,,,0.55,,2.29,1.0,length_m = along from E
+G1,L2,W-12,festoon bulb,E-A,0.034,0.223,,,0.20,,2.29,1.0,length_m = along from E
+G1,L2,W-13,festoon bulb,E-D,0.200,0.105,,,0.20,,2.29,1.0,length_m = along from E
+G1,L2,W-14,festoon bulb,E-D,0.550,0.105,,,0.55,,2.29,1.0,length_m = along from E
+G1,L2,W-15,festoon bulb,E-D,0.900,0.105,,,0.90,,2.29,1.0,length_m = along from E
+G1,L2,W-16,festoon bulb,E-D,1.250,0.105,,,1.25,,2.29,1.0,length_m = along from E
+G1,L2,W-17,festoon bulb,E-D,1.600,0.105,,,1.60,,2.29,1.0,length_m = along from E
+G1,L2,W-18,festoon bulb,E-D,1.950,0.105,,,1.95,,2.29,1.0,length_m = along from E
+G1,L2,W-19,festoon bulb,E-D,2.300,0.105,,,2.30,,2.29,1.0,length_m = along from E
+G1,L2,W-20,festoon bulb,E-D,2.650,0.105,,,2.65,,2.29,1.0,length_m = along from E
+G1,L2,W-21,festoon bulb,E-D,3.000,0.105,,,3.00,,2.29,1.0,length_m = along from E
+G1,L2,W-22,festoon bulb,E-D,3.350,0.105,,,3.35,,2.29,1.0,length_m = along from E
+G1,L2,W-23,festoon bulb,E-D,3.700,0.105,,,3.70,,2.29,1.0,length_m = along from E
+G1,L3,LANTERNS,the existing 3 star lanterns,ceiling,1.340,1.930,,,,,existing,12.0,kept; the plate on the beam as now
+G2,L1,STRIP-1,perimeter strip,wall E-A,0.114,0.160,-1.164,3.871,3.93,,2.42,37.7,"in the frame's trough, facing UP; the opal cover 0.07 under the slats"
+G2,L1,STRIP-2,perimeter strip,side A-B,-1.164,3.871,-0.039,4.143,1.16,,2.42,11.1,"in the frame's trough, facing UP; the opal cover 0.07 under the slats"
+G2,L1,STRIP-3,perimeter strip,front B-C,-0.039,4.143,3.824,1.314,4.79,,2.42,46.0,"in the frame's trough, facing UP; the opal cover 0.07 under the slats"
+G2,L1,STRIP-4,perimeter strip,side C-D,3.824,1.314,3.938,0.160,1.16,,2.42,11.1,"in the frame's trough, facing UP; the opal cover 0.07 under the slats"
+G2,L1,STRIP-5,perimeter strip,wall E-D,3.938,0.160,0.114,0.160,3.82,,2.42,36.7,"in the frame's trough, facing UP; the opal cover 0.07 under the slats"
+G2,L2,LANTERNS,the existing 3 star lanterns,ceiling,1.340,1.930,,,,,existing,12.0,kept; the plate on the new slat ceiling (the cords 0.03 shorter)
+G3,L1,P1,globe pendant,beam 2,-0.644,3.329,,,0.13,,2.15,4.0,"hook on the beam's axis, 0.50 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P2,globe pendant,beam 3,0.008,3.203,,,0.03,,2.25,4.0,"hook on the beam's axis, 1.20 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P3,globe pendant,beam 4,-0.168,1.948,,,0.23,,2.05,4.0,"hook on the beam's axis, 0.50 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P4,globe pendant,beam 5,0.484,1.822,,,0.08,,2.20,4.0,"hook on the beam's axis, 1.20 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P5,globe pendant,beam 6,0.544,0.889,,,0.18,,2.10,4.0,"hook on the beam's axis, 0.90 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P6,globe pendant,beam 7,1.393,1.033,,,0.03,,2.25,4.0,"hook on the beam's axis, 1.20 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P7,globe pendant,beam 8,1.723,0.468,,,0.23,,2.05,4.0,"hook on the beam's axis, 0.50 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P8,globe pendant,beam 9,2.880,1.033,,,0.08,,2.20,4.0,"hook on the beam's axis, 1.20 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L1,P9,globe pendant,beam 10,3.211,0.468,,,0.13,,2.15,4.0,"hook on the beam's axis, 0.50 in front of the new wall face (along the beam); length_m = the cord; height = the globe's bottom"
+G3,L2,LANTERNS,the existing 3 star lanterns,ceiling,1.340,1.930,,,,,existing,12.0,kept; the plate on the beam as now

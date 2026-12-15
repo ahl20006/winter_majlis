@@ -503,29 +503,30 @@ def write_tones(rows_new):
         wr.writerows(rows)
 
 
-print("Blender %s · Cycles on %s · %d samples · %d x %d · exposure day %+.1f / night %+.1f" % (bpy.app.version_string, w["device"], opt["samples"], *opt["size"], opt["exposure_day"], opt["exposure_night"]))
-print("LIGHT LEVELS (Blender watts): wash %.1f per wall (F1 %.1f) | grazer %.0f | corner %.0f | pinhole / downlight %.0f | corner line emission %.1f" % (WASH_BW, WASH_BW * F.WASH_DIM_F1, GRAZER_BW, CORNER_BW, PIN_BW, _line_strength))
-times, tones = [], []
-os.makedirs(opt["out"], exist_ok=True)
-for c in SELECT:
-    moved = build_full(c)
-    os.makedirs(os.path.join(opt["out"], c), exist_ok=True)
-    for view in opt["views"]:
-        cam, mode = view.split("_")[0], view.split("_")[-1]
-        set_night(mode == "night")
-        scene.camera = bpy.data.objects[CAMS[cam]]
-        scene.render.filepath = os.path.join(opt["out"], c, view + ".png")
-        pix = tone_pixels(scene.camera)
-        t0 = time.time()
-        bpy.ops.render.render(write_still=True)
-        dt = time.time() - t0
-        times.append((c, view, dt))
-        row = tone_row(c, view, scene.render.filepath, pix)
-        tones.append(row)
-        print("rendered %s %s in %.1f s | tones: floor %s L %s · walls %s L %s · ceiling %s L %s · %s · distinct: %s" % (c, view, dt, row["floor_hex"], row["floor_L"], row["walls_hex"], row["walls_L"], row["ceiling_hex"], row["ceiling_L"], row["order"], row["three_distinct_tones"]), flush=True)
-        write_tones(tones)
-    restore()                                                # first: the F3 copies of the lanterns' plate are repainted too
-    clear_concept(moved)
-print("RENDER TIMES " + " | ".join("%s/%s %.1f s" % t for t in times) + " | " + w["device"])
-if sys.platform == "win32":
-    ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)                   # ES_CONTINUOUS alone: the laptop may sleep again
+if __name__ == "__main__":                                   # blender/build_full2.py reads this file for its helpers and renders its own concepts
+    print("Blender %s · Cycles on %s · %d samples · %d x %d · exposure day %+.1f / night %+.1f" % (bpy.app.version_string, w["device"], opt["samples"], *opt["size"], opt["exposure_day"], opt["exposure_night"]))
+    print("LIGHT LEVELS (Blender watts): wash %.1f per wall (F1 %.1f) | grazer %.0f | corner %.0f | pinhole / downlight %.0f | corner line emission %.1f" % (WASH_BW, WASH_BW * F.WASH_DIM_F1, GRAZER_BW, CORNER_BW, PIN_BW, _line_strength))
+    times, tones = [], []
+    os.makedirs(opt["out"], exist_ok=True)
+    for c in SELECT:
+        moved = build_full(c)
+        os.makedirs(os.path.join(opt["out"], c), exist_ok=True)
+        for view in opt["views"]:
+            cam, mode = view.split("_")[0], view.split("_")[-1]
+            set_night(mode == "night")
+            scene.camera = bpy.data.objects[CAMS[cam]]
+            scene.render.filepath = os.path.join(opt["out"], c, view + ".png")
+            pix = tone_pixels(scene.camera)
+            t0 = time.time()
+            bpy.ops.render.render(write_still=True)
+            dt = time.time() - t0
+            times.append((c, view, dt))
+            row = tone_row(c, view, scene.render.filepath, pix)
+            tones.append(row)
+            print("rendered %s %s in %.1f s | tones: floor %s L %s · walls %s L %s · ceiling %s L %s · %s · distinct: %s" % (c, view, dt, row["floor_hex"], row["floor_L"], row["walls_hex"], row["walls_L"], row["ceiling_hex"], row["ceiling_L"], row["order"], row["three_distinct_tones"]), flush=True)
+            write_tones(tones)
+        restore()                                                # first: the F3 copies of the lanterns' plate are repainted too
+        clear_concept(moved)
+    print("RENDER TIMES " + " | ".join("%s/%s %.1f s" % t for t in times) + " | " + w["device"])
+    if sys.platform == "win32":
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)                   # ES_CONTINUOUS alone: the laptop may sleep again

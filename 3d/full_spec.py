@@ -340,3 +340,6 @@ if __name__ == "__main__":
         print("   tones: " + tone_order(c))
     print("F2 pinholes (model x, z): " + "; ".join("%s (%.3f, %.3f) clear of a beam's axis %.2f" % (i, p[0], p[1], beam_clear(p)) for i, p in pinholes()))
     print("F3 grid (model x, z): " + "; ".join("%s (%.3f, %.3f) off the walls %.2f / %.2f" % ((i, p[0], p[1]) + off_walls(p)) for i, p in grid4()))
+    if (HERE / "full2_spec.py").exists():                    # the second round (G1-G3) keeps its columns in data/concepts_full.csv
+        import full2_spec
+        print("wrote %s (with the columns G1-G3 of 3d/full2_spec.py)" % full2_spec.write_csv()[0])
