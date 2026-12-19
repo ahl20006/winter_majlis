@@ -1,7 +1,7 @@
 // existing.typ · Winter majlis · the EXISTING covered corner seating, drawn as a PENTAGON E–A–B–C–D from the owner's measurements (owner's correction, 8 Dec 2026). No design yet.
 // Existing state v1 (frozen, 10 Dec 2026): sheets 3–6 record the furniture inventory, the fixed site features (two trees), the electrical as found and the crack. Record only: no arrangement, no proposal.
 // The first drawing (commit 9fef142) read the seating as a triangle: that was wrong. A–B = 1.40 (owner, 8 Dec 2026) closes the pentagon: all five sides and two diagonals are measured.
-// Compile from the repo root:  typst compile --root . studies/existing.typ output/winter_majlis.pdf
+// Compile from the repo root:  typst compile --root . studies/existing.typ output/winter_majlis_studies_archive.pdf
 // Every length comes from data/measurements.csv; nothing is invented: what is computed and not measured (the deck / roof projection) is drawn amber / dashed and marked "to confirm on site".
 #import "@preview/cetz:0.4.2"
 #set page(paper: "a3", flipped: true, margin: 14mm, fill: rgb("#fbfaf6"))

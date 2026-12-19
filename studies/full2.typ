@@ -2,7 +2,7 @@
 // one shared white / light-grey palette with a natural wood accent; the three differ in the ceiling and in the way of lighting from above.
 // One sheet per concept: the floor finish plan and the reflected ceiling plan (light runs / pendants with positions, lengths, counts, hook
 // points) 1 : 50, both wall elevations 1 : 25 (sockets, switch), the colour strip (every hex) and the schedule.
-// Included at the end of existing.typ after full.typ (the sheets 16-18 = the pages 22-24 of output/winter_majlis.pdf); it also compiles alone:
+// Included at the end of existing.typ after full.typ (the sheets 16-18 = the pages 22-24 of output/winter_majlis_studies_archive.pdf); it also compiles alone:
 // typst compile --root . studies/full2.typ
 // Every number comes from the columns G1-G3 of data/concepts_full.csv and from data/concepts_full2_lights.csv (written by 3d/full2_spec.py),
 // data/walls.csv (the sockets: the plain-walls rows) and data/measurements.csv. Heights above the DECK; 'along' = from corner E along the

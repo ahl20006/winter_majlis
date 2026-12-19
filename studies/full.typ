@@ -1,7 +1,7 @@
 // full.typ · Winter majlis · the THREE COMPLETE concepts F1 "Cream & stone", F2 "Oak & sand", F3 "Soft white & greige" (14 Dec 2026):
 // floor + deck edge + walls + ceiling + lighting + colours together. One sheet per concept: the floor finish plan and the reflected ceiling
 // plan (lights, circuits) 1 : 50, both wall elevations 1 : 25 (sockets, switch), the colour strip (every hex) and the schedule.
-// Included at the end of existing.typ after plain.typ (the sheets 13-15 = the pages 19-21 of output/winter_majlis.pdf); it also compiles alone:
+// Included at the end of existing.typ after plain.typ (the sheets 13-15 = the pages 19-21 of output/winter_majlis_studies_archive.pdf); it also compiles alone:
 // typst compile --root . studies/full.typ
 // Every number comes from data/concepts_full.csv and data/concepts_full_lights.csv (written by 3d/full_spec.py), data/walls.csv (the sockets:
 // the plain-walls rows) and data/measurements.csv. Heights above the DECK; 'along' = from corner E along the wall's inner face.

@@ -1,5 +1,5 @@
 // walls.typ · Winter majlis · the THREE wall concepts (A round arch / B pointed arch / C full stone + light oak): execution drawings.
-// Included at the end of existing.typ (the sheets 7-15 of output/winter_majlis.pdf); it also compiles alone: typst compile --root . studies/walls.typ
+// Included at the end of existing.typ (the sheets 7-15 of output/winter_majlis_studies_archive.pdf); it also compiles alone: typst compile --root . studies/walls.typ
 // Scope: the two walls E-A and E-D only. Every number comes from data/walls.csv (written by 3d/walls_spec.py) and data/measurements.csv.
 // Heights are above the DECK. 'along' = the distance from corner E along the wall's inner face. Elevations seen from inside the seating.
 // Owner's update (12 Dec 2026): all wall colours LIGHT; the contrast through the relief, the pearl sheen and the grazing light.

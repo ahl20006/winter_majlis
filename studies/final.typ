@@ -3,7 +3,7 @@
 // The four renders (renders/final/G1, blender/build_final.py) and the colour and material schedule (data/g1_final_materials.csv, written by
 // 3d/final_spec.py) with the hex code and the market name of each material. The lighting and the tones: the column G1-final of
 // data/concepts_full.csv. The drawings of G1 (plans, elevations, strings): sheet 16 (page 22), now with the final floor colour.
-// Included at the end of existing.typ after full2.typ (sheet 19 = page 25 of output/winter_majlis.pdf); it also compiles alone:
+// Included at the end of existing.typ after full2.typ (sheet 19 = page 25 of output/winter_majlis_studies_archive.pdf); it also compiles alone:
 // typst compile --root . studies/final.typ
 #import "walls.typ": green, dark, red, soft, led
 #import "full.typ": tr, val, hexs

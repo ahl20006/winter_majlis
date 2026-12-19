@@ -1,6 +1,6 @@
 // plain.typ · Winter majlis · the PLAIN walls, three variants that differ ONLY in the lighting (13 Dec 2026): P1 cornice wash only,
 // P2 top + bottom glow (cornice 60 % + floating skirting), P3 scallops (grazer downlights in the cornice soffit + one corner downlight).
-// Included at the end of existing.typ after walls.typ (the sheets 10-12 = the pages 16-18 of output/winter_majlis.pdf); it also compiles alone:
+// Included at the end of existing.typ after walls.typ (the sheets 10-12 = the pages 16-18 of output/winter_majlis_studies_archive.pdf); it also compiles alone:
 // typst compile --root . studies/plain.typ
 // One sheet per variant: the two elevations 1 : 25 with the light fittings and the sockets, a short schedule (strip lengths / number of
 // downlights, watts per circuit). Every number comes from data/walls.csv (rows P1, P2, P3, written by 3d/walls_spec.py) and
